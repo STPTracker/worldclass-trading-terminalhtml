@@ -1,4 +1,4 @@
-// TradeBot v19 Pure Delta Edition: zero Login, zero Firebase, pure Delta — 100% Free Public Crypto/Gold/Macro APIs + PWA.
+// TradeBot v20 Pure Delta Edition: zero Login, zero Firebase, pure Delta — 100% Free Public Crypto/Gold/Macro APIs + PWA.
 window.__fbReady = true;
 window.FEED = window.FEED || {};
 window.ADMIN = {};
@@ -24,7 +24,7 @@ window.paisaPush = {
     const p = await Notification.requestPermission();
     if (p !== 'granted') throw new Error(p === 'denied' ? 'Notifications are blocked in browser settings.' : 'Notification permission was not granted.');
     localStorage.setItem(PUSH_PREF_KEY, '1');
-    await this.notify('TradeBot v19 Alerts Active', 'You will get native alerts for BTC, ETH, Gold signals & API failures.');
+    await this.notify('TradeBot v20 Alerts Active', 'You will get native alerts for BTC, ETH, Gold signals & API failures.');
     return true;
   },
   async prefs() { return localStorage.getItem(PUSH_PREF_KEY) === '1'; },
@@ -50,8 +50,8 @@ window.paisaPush = {
     } catch (e) { return false; }
   },
   async test() {
-    const ok = await this.notify('TradeBot v19 Test Alert', 'Native phone notifications are working!');
-    if (window.pushImportant) await window.pushImportant('api', 'TradeBot v19 Test Alert', 'Important notifications + phone push verified!', { force: true, priority: 4, tags: 'white_check_mark' });
+    const ok = await this.notify('TradeBot v20 Test Alert', 'Native phone notifications are working!');
+    if (window.pushImportant) await window.pushImportant('api', 'TradeBot v20 Test Alert', 'Important notifications + phone push verified!', { force: true, priority: 4, tags: 'white_check_mark' });
     return { ok };
   }
 };
@@ -463,7 +463,7 @@ if ('serviceWorker' in navigator && !PANE) {
     const offer = w => {
       const b = document.createElement('div');
       b.className = 'upd';
-      b.innerHTML = '<span>A new version of TradeBot v19 is ready.</span><button type="button">Update</button>';
+      b.innerHTML = '<span>A new version of TradeBot v20 is ready.</span><button type="button">Update</button>';
       b.querySelector('button').onclick = () => {
         b.querySelector('button').textContent = 'Updating…';
         w.postMessage('skipWaiting');

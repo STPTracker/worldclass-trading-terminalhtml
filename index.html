@@ -2675,6 +2675,42 @@ body{
   .nd-cur,.nd-cur-rip{display:none!important}
 }
 
+
+/* ============================================================================
+   TRADEBOT v20 — REAL AUTONOMOUS APP-DRIVING AI AGENTS + TOP STOP/CONTROL BUTTON
+   ============================================================================ */
+.nd-drive-btn{
+  width:auto!important;height:36px!important;padding:0 11px!important;
+  display:inline-flex!important;align-items:center!important;gap:5px!important;
+  font:800 11px/1 var(--f-ui)!important;letter-spacing:.04em!important;
+  white-space:nowrap!important;
+}
+.nd-drive-btn.driving{
+  background:linear-gradient(135deg, rgba(255,59,107,0.92), rgba(255,115,64,0.88))!important;
+  color:#fff!important;
+  border:1px solid rgba(255,255,255,0.45)!important;
+  box-shadow:inset 0 1px 1.2px rgba(255,255,255,0.5), 0 0 18px rgba(255,59,107,0.65)!important;
+  animation:ndDrivePulse 1.6s ease-in-out infinite;
+}
+.nd-drive-btn.paused{
+  background:linear-gradient(135deg, rgba(56,232,255,0.22), rgba(0,232,157,0.2))!important;
+  color:#38e8ff!important;
+  border:1px solid rgba(56,232,255,0.55)!important;
+}
+@keyframes ndDrivePulse{
+  0%,100%{box-shadow:inset 0 1px 1.2px rgba(255,255,255,0.5), 0 0 14px rgba(255,59,107,0.55)}
+  50%{box-shadow:inset 0 1px 1.5px rgba(255,255,255,0.7), 0 0 26px rgba(255,59,107,0.92)}
+}
+.nd-ai-tap{
+  transform:scale(0.92)!important;
+  box-shadow:0 0 0 2px var(--ac, #38e8ff), 0 0 22px var(--ac, #38e8ff)!important;
+  border-color:var(--ac, #38e8ff)!important;
+  transition:transform .14s ease, box-shadow .18s ease!important;
+}
+.nd-mh-steps{display:flex;gap:4px;align-items:center}
+.nd-mh-s{width:14px;height:4px;border-radius:4px;background:rgba(255,255,255,0.14);transition:.25s}
+.nd-mh-s.done{background:#00e89d}.nd-mh-s.now{background:#38e8ff;box-shadow:0 0 8px #38e8ff}
+
 </style>
 </head>
 <body>
@@ -2694,9 +2730,10 @@ body{
 <header class="top">
   <div class="brand">
     <span class="coin" id="botLogo" aria-hidden="true"><img src="logo-head.webp" alt="" width="40" height="40"></span>
-    <div style="min-width:0;overflow:hidden"><div class="logo" style="display:flex;align-items:center;gap:5px">TradeBot <span class="ver">v19</span></div><div class="greet"><span id="greet">Hello</span></div></div>
+    <div style="min-width:0;overflow:hidden"><div class="logo" style="display:flex;align-items:center;gap:5px">TradeBot <span class="ver">v20</span></div><div class="greet"><span id="greet">Hello</span></div></div>
   </div>
   <div class="hbtns">
+    <button class="iconbtn nd-drive-btn" id="ndDriveTopBtn" aria-label="Stop or start autonomous AI agents" title="Stop AI agents to take control of screen / Let AI drive">🤖<span>AI</span></button>
     <button class="iconbtn oiBtn" id="oiTopBtn" aria-label="Open Options &amp; OI" title="Options &amp; OI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V11M9 20V5M14 20v-7M19 20V8"/></svg><span>OI</span></button>
     <button class="iconbtn anzBtn" id="anzBtn" aria-label="Open Analysis" title="Analysis: equity, real win-rate, ruin cone, heat grid, order book"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M5 16l4-5 4 3 6-8"/><circle cx="19" cy="6" r="1.6" fill="currentColor"/></svg><span>Analysis</span></button>
     <button class="iconbtn" id="dpBtn" aria-label="Pair planner" title="Pair planner (BTC / ETH / XAUT options)">🔀</button>
@@ -2714,8 +2751,8 @@ body{
 <div id="ndMissionHud" hidden>
   <span class="nd-mh-dot"></span>
   <div class="nd-mh-tx" id="ndMhText"><b>AI Mission</b> · Coordinating…</div>
-  <div class="nd-mh-steps" id="ndMhSteps"><i class="nd-mh-s"></i><i class="nd-mh-s"></i><i class="nd-mh-s"></i><i class="nd-mh-s"></i></div>
-  <button type="button" class="btn danger" id="ndStopMission" style="padding:4px 9px;font-size:11px">Stop</button>
+  <div class="nd-mh-steps" id="ndMhSteps"><i class="nd-mh-s"></i><i class="nd-mh-s"></i><i class="nd-mh-s"></i><i class="nd-mh-s"></i><i class="nd-mh-s"></i><i class="nd-mh-s"></i></div>
+  <button type="button" class="btn danger" id="ndStopMission" style="padding:5px 11px;font-size:11.5px;font-weight:800">✋ Take Control</button>
 </div>
 <div class="stale" id="stale" role="status" hidden></div>
 <div class="shell">
@@ -2878,7 +2915,7 @@ body{
     </section>
 
     <section class="view" id="v-set" hidden>
-      <div class="h2"><h2>Settings</h2><span class="sub">TradeBot v19 · App-Wide Intelligent AI Council · Pure Delta Edition (BTC · ETH · Gold)</span></div>
+      <div class="h2"><h2>Settings</h2><span class="sub">TradeBot v20 · Autonomous App-Driving AI Agents · Pure Delta Edition (BTC · ETH · Gold)</span></div>
       <div class="sets">
         <div id="admBox"></div>
         <div id="memBox"></div>
@@ -9472,18 +9509,22 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       <p class="note">100% Free Public Delta Exchange Options OI (Zero API Key). R = Call OI Resistance Wall · S = Put OI Support Wall.</p>`;
   };
 
-  /* ---------- C. TRADEBOT v19 · APP-WIDE ROAMING INSTITUTIONAL AI COUNCIL + STRICT AVOID GATE ---------- */
+  /* ---------- C. TRADEBOT v20 · REAL AUTONOMOUS APP-DRIVING AI AGENTS + INSTANT TAKE-CONTROL ---------- */
   const ND_CFG = Object.assign({
     kGemini: '', mGemini: 'gemini-3.8-flash',
     kGroq: '', mGroq: 'openai/gpt-oss-120b',
     kOr: '', mOr: 'openrouter/free',
-    auto: true, roam: true, intervalMin: 4, minConf: 72
+    drive: true,         // Autonomous multi-tab button-tapping work loop (Stop anytime via top "✋ Stop AI" button!)
+    autoTrade: true,     // Auto-open pure Paper Trades on high-conviction consensus
+    cooldownSec: 30,     // Pause between full BTC -> ETH -> Gold cycles
+    minConf: 72
   }, store.get('pt.ndcfg', {}));
   delete CFG.deltaKey; delete CFG.deltaSecret; delete CFG.deltaProxy; delete CFG.deltaEnv;
   if (/gemini-2\./i.test(ND_CFG.mGemini || '')) ND_CFG.mGemini = 'gemini-3.8-flash';
+  if (!ND_CFG.v20init) { ND_CFG.v20init = 1; ND_CFG.drive = true; ND_CFG.cooldownSec = ND_CFG.cooldownSec || 30; store.set('pt.ndcfg', ND_CFG); }
   const saveNdCfg = () => store.set('pt.ndcfg', ND_CFG);
 
-  // Persistent Self-Learning Council Memory (real closed paper trades -> adaptive risk & lessons)
+  // Persistent Self-Learning Council Memory
   const ND_MEM = Object.assign({ bySym: {} }, store.get('pt.ndmem', {}));
   const saveNdMem = () => store.set('pt.ndmem', ND_MEM);
 
@@ -9493,35 +9534,31 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     deepBusy: false,
     abort: false,
     testingAi: false,
-    userTouchUntil: 0,
+    nextCycleAt: 0,
+    cycleIdx: 0,
+    lastSigWake: {},
     drawings: {},
     lastSvgSig: '',
     dockState: {},
     lastRisk: null,
     lastVerdict: null,
     lastCtx: null,
-    lastAutoCycleAt: 0,
-    autoIdx: 0,
-    lastSigWake: {},
-    roamIdx: 0,
-    roamTimers: {},
     feed: store.get('pt.ndfeed', []),
-    // Live agent state (displayed in compact Council Strip + live roaming cursors across the whole app!)
     ag: {
-      apex:  { status: 'LIVE', cls: '', stance: 'WAIT', conf: 0, brain: 'Quant SMC', task: 'Scanning 4-TF structure' },
-      sigma: { status: 'LIVE', cls: '', stance: 'WAIT', conf: 0, brain: 'Quant Lab', task: 'Auditing 300-bar edge' },
-      pulse: { status: 'LIVE', cls: '', stance: 'WAIT', conf: 0, brain: 'Flow / OI', task: 'Monitoring L2 & CVD' },
-      aegis: { status: 'PASS', cls: '', stance: 'PASS', conf: 0, brain: 'Risk Guard', task: 'Guarding paper capital' },
-      nexus: { status: 'WATCH', cls: '', stance: 'WAIT', conf: 0, brain: 'Chief AI', task: 'Synthesizing desk', devil: '', note: '', watchAbove: 0, watchBelow: 0 }
+      apex:  { status: 'READY', cls: '', stance: 'WAIT', conf: 0, brain: 'Quant SMC', task: '15m/5m Chart Analyst' },
+      sigma: { status: 'READY', cls: '', stance: 'WAIT', conf: 0, brain: 'Quant Lab', task: 'Strategy Lab & Kelly' },
+      pulse: { status: 'READY', cls: '', stance: 'WAIT', conf: 0, brain: 'Flow / OI', task: 'Heatmap · CVD · OI · News' },
+      aegis: { status: 'GUARD', cls: '', stance: 'PASS', conf: 0, brain: 'Risk Guard', task: 'Paper Risk & Veto' },
+      nexus: { status: 'READY', cls: '', stance: 'WAIT', conf: 0, brain: 'Chief AI', task: 'Scanner & Chief Boss', devil: '', note: '', watchAbove: 0, watchBelow: 0 }
     }
   };
   const saveNdFeed = () => store.set('pt.ndfeed', ND.feed.slice(-60));
 
   const ND_AGENTS = {
     apex:  { name: 'APEX',  role: '4-TF Chart & SMC',       color: '#38e8ff', icon: '📊' },
-    sigma: { name: 'SIGMA', role: 'Quant Edge & Kelly',     color: '#9f7fff', icon: '🧪' },
-    pulse: { name: 'PULSE', role: 'Orderflow · OI · News',  color: '#ffd166', icon: '📰' },
-    aegis: { name: 'AEGIS', role: 'Risk & Hard Veto',       color: '#ff3b6b', icon: '🛡️' },
+    sigma: { name: 'SIGMA', role: 'Lab · Backtest · Kelly', color: '#9f7fff', icon: '🧪' },
+    pulse: { name: 'PULSE', role: 'Heatmap · CVD · OI · News', color: '#ffd166', icon: '📰' },
+    aegis: { name: 'AEGIS', role: 'Paper Risk & Hard Veto', color: '#ff3b6b', icon: '🛡️' },
     nexus: { name: 'NEXUS', role: 'Chief Strategist',       color: '#00e89d', icon: '🎯' },
     user:  { name: 'SHXU',  role: 'Desk Head',              color: '#ffffff', icon: '👤' }
   };
@@ -9593,8 +9630,8 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         try {
           const r = await fetch('https://ntfy.sh/' + encodeURIComponent(raw), {
             method: 'POST',
-            headers: { 'Title': 'TradeBot v19 AI Connected', 'Priority': '4', 'Tags': 'white_check_mark,brain' },
-            body: 'App-wide Autonomous AI Council + Paper Trade phone alerts active!'
+            headers: { 'Title': 'TradeBot v20 AI Connected', 'Priority': '4', 'Tags': 'white_check_mark,brain' },
+            body: 'Autonomous AI App-Driver + Paper Trade phone alerts active!'
           });
           if (!r.ok) throw new Error('HTTP ' + r.status);
           if (msg) { msg.className = 'msg ok'; msg.textContent = 'Test push sent ✓ Check your ntfy app!'; }
@@ -9685,7 +9722,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
             'Content-Type': 'application/json',
             'Authorization': 'Bearer ' + ND_CFG.kOr.trim(),
             'HTTP-Referer': location.href,
-            'X-Title': 'TradeBot NeuralDesk v19'
+            'X-Title': 'TradeBot NeuralDesk v20'
           },
           body: JSON.stringify({
             model, temperature: 0.25, max_tokens: 768, reasoning: { effort: 'low' },
@@ -9725,7 +9762,25 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     try { return JSON.parse(m[0]); } catch (e) { return null; }
   }
 
-  function ndSyncHeaderPills() {
+  /* ----- TOP BAR TAKE-CONTROL / LET-AI-WORK BUTTON CONTROLLER ----- */
+  function ndSyncDriveBtn() {
+    const btn = document.getElementById('ndDriveTopBtn');
+    if (btn) {
+      const active = ND_CFG.drive || ND.busy;
+      btn.classList.toggle('driving', active);
+      btn.classList.toggle('paused', !active);
+      if (ND.busy) {
+        btn.innerHTML = `✋<span>Stop AI</span>`;
+        btn.title = 'Tap immediately to stop AI agents and take control of the screen';
+      } else if (ND_CFG.drive) {
+        const rem = Math.max(0, Math.ceil((ND.nextCycleAt - Date.now()) / 1000));
+        btn.innerHTML = `✋<span>Stop AI${rem > 0 && rem < 120 ? ' · ' + rem + 's' : ''}</span>`;
+        btn.title = 'AI Autopilot ON — tap to stop AI and take full control';
+      } else {
+        btn.innerHTML = `🤖<span>Let AI Work</span>`;
+        btn.title = 'You have control — tap to let the 5 AI agents drive & analyze';
+      }
+    }
     const feedsEl = document.getElementById('feeds');
     if (feedsEl) {
       const pubSt = S.feeds.delta || 'slow';
@@ -9733,7 +9788,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       feedsEl.innerHTML =
         `<span class="feed ${pubSt}" title="Free Live Market Stream"><i></i>Live Feed</span>` +
         `<span class="feed ${nBr ? 'live' : 'slow'}" style="cursor:pointer" onclick="show('algo')" title="Active AI Brains"><i></i>${nBr ? nBr + ' AI Brain' + (nBr > 1 ? 's' : '') : 'Quant Mode'}</span>` +
-        `<span class="feed ${ND_CFG.auto ? 'live' : 'off'}" style="cursor:pointer" onclick="show('algo')" title="Autonomous App-Wide Agents"><i></i>${ND_CFG.auto ? '5 Agents LIVE' : 'Paused'}</span>`;
+        `<span class="feed ${ND.busy ? 'live' : ND_CFG.drive ? 'live' : 'off'}" style="cursor:pointer" onclick="window.ndToggleDrive&&window.ndToggleDrive()" title="AI Control Status"><i></i>${ND.busy ? 'AI Driving' : ND_CFG.drive ? 'AI Ready' : 'User Control'}</span>`;
     }
     const bb = document.getElementById('ndBrainBadge');
     if (bb) {
@@ -9742,11 +9797,36 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       bb.textContent = n ? `${n} AI BRAIN${n > 1 ? 'S' : ''} READY` : 'QUANT MODE';
     }
   }
-  window.renderFeeds = renderFeeds = function() { ndSyncHeaderPills(); };
+  window.renderFeeds = renderFeeds = function() { ndSyncDriveBtn(); };
+
+  function ndStopAndTakeControl(showToast = true) {
+    ND.abort = true;
+    ND_CFG.drive = false;
+    saveNdCfg();
+    ndHideAllCursors();
+    ndSetHud(false);
+    ndSyncDriveBtn();
+    if (showToast) toast('info', '✋ You Have Control', 'AI agents stopped. Tap "🤖 Let AI Work" at the top whenever you want them to resume.', '', null, 4000);
+    if (S.view === 'algo') ndPaintCouncilStrip();
+  }
+
+  window.ndToggleDrive = function() {
+    if (ND.busy || ND_CFG.drive) {
+      ndStopAndTakeControl(true);
+    } else {
+      ND_CFG.drive = true;
+      ND.abort = false;
+      ND.nextCycleAt = Date.now() + 800;
+      saveNdCfg();
+      ndSyncDriveBtn();
+      toast('buy', '🤖 AI Agents Taking the Wheel', 'Agents will now navigate tabs, click buttons & calculate live. Tap "✋ Stop AI" at the top anytime.', '', null, 4000);
+      if (S.view === 'algo') ndPaintCouncilStrip();
+      setTimeout(() => { if (ND_CFG.drive && !ND.busy) ndRunRealAutonomousCycle(null); }, 900);
+    }
+  };
 
   /* ============================================================================
-     3. ULTRA-SMART INSTITUTIONAL QUANT + SMC/ICT + CHOPPINESS INDEX +
-        WHALE-WALL OBSTACLE + CORRELATION GUARD + SELF-LEARNING MEMORY
+     3. INSTITUTIONAL QUANT + SMC/ICT + CHOPPINESS + WHALE-WALL + CORRELATION + MEMORY
      ============================================================================ */
   function ndKillzoneNow() {
     const h = new Date().getUTCHours() + new Date().getUTCMinutes() / 60;
@@ -9757,7 +9837,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     return 'OFF-PEAK 24H';
   }
 
-  // Real Choppiness Index (CHOP 14): > 61.8 = Choppy Sideways Range (DO NOT TRADE BREAKOUTS!), < 38.2 = Strong Trend!
   function ndCalcChop(bars, n = 14) {
     if (!bars || bars.length < n + 2) return 50;
     const sub = bars.slice(-(n + 1));
@@ -9770,8 +9849,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     }
     const rng = maxH - minL;
     if (!(rng > 0) || !(sumTr > 0)) return 65;
-    const val = 100 * Math.log10(sumTr / rng) / Math.log10(n);
-    return +Math.max(0, Math.min(100, val)).toFixed(1);
+    return +Math.max(0, Math.min(100, 100 * Math.log10(sumTr / rng) / Math.log10(n))).toFixed(1);
   }
 
   function ndDetectSMC(bars, sideHint = 0) {
@@ -9801,24 +9879,19 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const lastL = lows[lows.length - 1] || keyLow, prevL = lows[lows.length - 2] || keyLow;
     const hTag = lastH.p > prevH.p ? 'HH' : 'LH';
     const lTag = lastL.p > prevL.p ? 'HL' : 'LL';
-
-    // Equal Highs / Equal Lows (Resting Liquidity Pools within 0.14%)
     const eqHigh = highs.length >= 2 && Math.abs(lastH.p - prevH.p) / lastH.p < 0.0014 ? lastH.p : null;
     const eqLow = lows.length >= 2 && Math.abs(lastL.p - prevL.p) / lastL.p < 0.0014 ? lastL.p : null;
 
-    // BOS / CHoCH
     let bos = 'RANGE';
     if (cur.c > lastH.p) bos = hTag === 'LH' ? 'BULL CHoCH' : 'BULL BOS';
     else if (cur.c < lastL.p) bos = lTag === 'HL' ? 'BEAR CHoCH' : 'BEAR BOS';
 
-    // Liquidity Sweep in last 5 bars
     let sweep = 'NONE';
     for (let k = n - 1; k >= Math.max(2, n - 5); k--) {
       if (bars[k].h > lastH.p && bars[k].c < lastH.p) { sweep = 'HIGH SWEEP (Bearish)'; break; }
       if (bars[k].l < lastL.p && bars[k].c > lastL.p) { sweep = 'LOW SWEEP (Bullish)'; break; }
     }
 
-    // Freshest Unfilled FVG & Order Block (last opposing candle before displacement)
     let fvg = null, ob = null;
     for (let k = n - 2; k >= Math.max(3, n - 38); k--) {
       const b0 = bars[k - 2], b1 = bars[k - 1], b2 = bars[k];
@@ -9897,11 +9970,10 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const atrVal = isFinite(ind.at && ind.at[i]) && ind.at[i] > 0 ? ind.at[i] : px * 0.002;
     const atrSlice = (ind.at || []).slice(Math.max(0, i - 20), i + 1).filter(v => isFinite(v) && v > 0);
     const atrAvg = atrSlice.length ? atrSlice.reduce((s, v) => s + v, 0) / atrSlice.length : atrVal;
-    const volExp = +(atrVal / (atrAvg || atrVal)).toFixed(2); // <0.80 = dead squeeze, >1.15 = active expansion
+    const volExp = +(atrVal / (atrAvg || atrVal)).toFixed(2);
     const chop = ndCalcChop(bars, 14);
     const isChoppy = adxVal < 18 || chop >= 61.8;
 
-    // 1. Weighted 4-Timeframe Alignment Matrix (1H 30% + 15m 35% + 5m 25% + 1m 10%)
     const mtfDir = tfM => {
       const tb = aggBars(b1, tfM, false);
       if (tb.length < 24) return 0;
@@ -9919,7 +9991,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const side = it.active ? it.active.side : it.pend ? it.pend.side : (vw.side || mtfBias || stDirVal);
     const stStruct = ndDetectSMC(bars, side);
 
-    // Structure-aware SL & T1 (never tighter than 0.9 ATR, never wider than 2.0 ATR)
     const swingDist = side > 0
       ? (stStruct && px > stStruct.supPx ? (px - stStruct.supPx) * 0.85 : atrVal * 1.25)
       : (stStruct && stStruct.resPx > px ? (stStruct.resPx - px) * 0.85 : atrVal * 1.25);
@@ -9928,7 +9999,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const sl = it.active ? (it.active.slCur ?? it.active.sl) : (entry - (side >= 0 ? 1 : -1) * dist);
     const t1 = it.active ? it.active.t1 : (entry + (side >= 0 ? 1 : -1) * dist);
 
-    // 2. SIGMA Rolling Quant Edge + Half-Kelly + Strategy Lab
     const trs = eng.trades || [];
     const btN = trs.length, btW = trs.filter(t => (t.r || 0) > 0).length;
     const btGrossW = trs.filter(t => (t.r || 0) > 0).reduce((s, t) => s + t.r, 0);
@@ -9942,7 +10012,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const pWin = btWR / 100;
     const halfKelly = +Math.max(0, Math.min(5, ((pWin - (1 - pWin)) / 2) * 100)).toFixed(1);
 
-    // 3. PULSE Orderflow + Whale Wall Obstacle Check + CVD Divergence + Options OI + News
     const fl = (typeof FL !== 'undefined' && FL.m && FL.m.get(it.def.id)) || null;
     const cvdObj = window.__PFD && window.__PFD.cvd && window.__PFD.cvd[it.def.id];
     const bidPct = fl && fl.buy != null ? Math.round(fl.buy * 100) : 50;
@@ -9958,7 +10027,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     }
     const exWarn = typeof exAgainst === 'function' ? exAgainst(it.def.id, side || 1, x.t) : null;
 
-    // Obstacle check: is there a Whale Wall blocking >65% of the path to T1?
     let wallBlock = null;
     if (side > 0 && aWall && aWall > px && (aWall - px) < dist * 0.45) wallBlock = `Ask Whale Wall directly overhead @ ${ndShortP(aWall)}`;
     if (side < 0 && bWall && bWall < px && (px - bWall) < dist * 0.45) wallBlock = `Bid Whale Wall directly underneath @ ${ndShortP(bWall)}`;
@@ -9987,7 +10055,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const labWR = labItems.length ? Math.round(labItems.filter(t => t.p > 0).length / labItems.length * 100) : null;
     const labBest = labItems.length ? `${labItems.length}t · ${labWR}% WR` : 'Warming';
 
-    // 4. AEGIS Adaptive Paper Risk + BTC/ETH Correlation Guard + Strict Anti-Chop Hard Veto
     const mem = ndBuildMemorySummary(sym);
     const P = PP(), rk = RK();
     const led = paperArchive().filter(r => r.t >= (P.since || 0));
@@ -9999,7 +10066,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const openTrades = [...S.inst.values()].filter(m => m.active);
     const openCnt = openTrades.length;
 
-    // BTC-ETH correlation check (avoid doubling correlated crypto risk in same direction!)
     const peerSym = sym === 'BTCUSD' ? 'ETHUSD' : sym === 'ETHUSD' ? 'BTCUSD' : null;
     const peerOpen = peerSym ? openTrades.find(m => m.def.sym === peerSym && m.active && m.active.side === side) : null;
     const corrScale = peerOpen ? 0.5 : 1.0;
@@ -10039,7 +10105,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   }
 
   /* ============================================================================
-     4. GLOBAL APP-WIDE ROAMING CURSORS (AGENTS WORK DIRECTLY ACROSS EVERY TAB!)
+     4. REAL COMPUTER-USE CURSOR & BUTTON-TAPPING PRIMITIVES (ZERO RANDOM MOVEMENT!)
      ============================================================================ */
   const ND_CURS = {};
   function ndEnsureCursor(agId) {
@@ -10056,15 +10122,14 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     return el;
   }
 
-  function ndMoveCursor(agId, vx, vy, label, ripple = false, roamMode = false) {
+  function ndMoveCursor(agId, vx, vy, label, ripple = false) {
     const el = ndEnsureCursor(agId);
     if (!el) return;
     const W = window.innerWidth || 380, H = window.innerHeight || 720;
-    const cx = Math.max(12, Math.min(W - 26, vx));
-    const cy = Math.max(76, Math.min(H - 110, vy));
+    const cx = Math.max(10, Math.min(W - 22, vx));
+    const cy = Math.max(18, Math.min(H - 22, vy));
     el.classList.toggle('flip-l', cx > W * 0.56);
-    el.classList.toggle('flip-u', cy > H - 145);
-    el.classList.toggle('roam', !!roamMode);
+    el.classList.toggle('flip-u', cy > H - 125);
     el.querySelector('span').textContent = label || '';
     el.style.transform = `translate3d(${Math.round(cx)}px, ${Math.round(cy)}px, 0)`;
     el.classList.add('show');
@@ -10077,26 +10142,18 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       rip.style.left = Math.round(cx) + 'px';
       rip.style.top = Math.round(cy) + 'px';
       document.getElementById('ndCursors').appendChild(rip);
-      setTimeout(() => rip.remove(), 620);
+      setTimeout(() => rip.remove(), 600);
     }
   }
-  function ndMoveToEl(agId, el, label, ripple = true, fx = 0.5, fy = 0.45, roamMode = false) {
-    if (!el) return false;
-    const r = el.getBoundingClientRect();
-    if (!r.width || !r.height || r.bottom < 70 || r.top > window.innerHeight - 90) return false;
-    const x = Math.max(14, Math.min(window.innerWidth - 28, r.left + r.width * fx));
-    const y = Math.max(82, Math.min(window.innerHeight - 115, r.top + r.height * fy));
-    ndMoveCursor(agId, x, y, label, ripple, roamMode);
-    return true;
-  }
+
   function ndMoveToChart(agId, cx, cy, label, ripple = true) {
     const w = document.getElementById('ndChartWrap');
     if (!w) return;
     const r = w.getBoundingClientRect();
-    ndMoveCursor(agId, r.left + cx, r.top + cy, label, ripple, false);
+    ndMoveCursor(agId, r.left + cx, r.top + cy, label, ripple);
   }
-  function ndHideCursor(agId) { if (ND_CURS[agId]) ND_CURS[agId].classList.remove('show', 'roam'); }
-  function ndHideAllCursors() { Object.values(ND_CURS).forEach(el => el && el.classList.remove('show', 'roam')); }
+  function ndHideCursor(agId) { if (ND_CURS[agId]) ND_CURS[agId].classList.remove('show'); }
+  function ndHideAllCursors() { Object.values(ND_CURS).forEach(el => el && el.classList.remove('show')); }
   function ndHighlight(el, col, ms = 950) {
     if (!el) return;
     el.style.setProperty('--hl', col);
@@ -10105,102 +10162,37 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     setTimeout(() => el.classList.remove('nd-roam-hit'), ms);
   }
 
-  // Pause roaming briefly while user actively taps/scrolls so cursors NEVER feel intrusive!
-  ['pointerdown', 'wheel', 'touchstart'].forEach(ev => {
-    window.addEventListener(ev, () => { ND.userTouchUntil = Date.now() + 2000; }, { passive: true });
-  });
-
-  // Pick real live DOM targets on WHICHEVER TradeBot tab is currently open!
-  function ndCollectTabTargets(ctx) {
-    const v = S.view || 'scan';
-    const vis = sel => [...document.querySelectorAll(sel)].filter(el => {
-      if (el.hidden || el.offsetParent === null) return false;
-      const r = el.getBoundingClientRect();
-      return r.width > 30 && r.height > 20 && r.bottom > 85 && r.top < window.innerHeight - 110;
-    });
-    const st = (ctx && ctx.stStruct) || {};
-    const out = [];
-
-    if (v === 'scan') {
-      const cards = vis('#grid .card');
-      cards.forEach((c, idx) => {
-        const nm = (c.querySelector('.name,.sym,h3,b') || {}).textContent || 'Market';
-        const ag = idx === 0 ? 'apex' : idx === 1 ? 'pulse' : 'aegis';
-        const lbl = ag === 'apex' ? `SMC ${st.bos || 'Scan'} · ${nm.slice(0, 8)}` : ag === 'pulse' ? `Flow ${ctx ? ctx.orderflow.bidPct + '%' : 'Live'} · ${nm.slice(0, 8)}` : `Risk ${ctx && ctx.hardVeto ? 'VETO' : 'OK'} · ${nm.slice(0, 8)}`;
-        out.push({ ag, el: c, lbl });
-      });
-      vis('#v-scan .bm, #wrow').forEach(el => out.push({ ag: 'pulse', el, lbl: `Macro ${ctx ? ctx.macroRegime : 'Live'} · ${st.kz || '24H'}` }));
-      vis('#v-scan .tile').slice(0, 2).forEach(el => out.push({ ag: 'sigma', el, lbl: `BT ${ctx ? ctx.bt.winRate + '% WR' : 'Scan'}` }));
-    } else if (v === 'chart') {
-      const cb = document.getElementById('ndChartWrap');
-      if (cb && cb.offsetParent !== null) {
-        out.push({ ag: 'apex', el: cb, lbl: `4-TF ${ctx ? ctx.mtfAlign + '/4' : ''} · CHOP ${ctx ? ctx.chop : '—'}`, fx: 0.32, fy: 0.35 });
-        out.push({ ag: 'nexus', el: cb, lbl: ctx && ctx.isChoppy ? `CHOPPY · AVOID` : `Watching ${ctx ? ndShortP(ctx.px) : 'Live'}`, fx: 0.68, fy: 0.55 });
-      }
-      const pfd = document.getElementById('proFlowDock');
-      if (pfd && pfd.offsetParent !== null) out.push({ ag: 'pulse', el: pfd, lbl: `L2 ${ctx ? ctx.orderflow.bidPct : 50}% · CVD ${ctx ? ctx.orderflow.cvdVal : 0}`, fx: 0.5, fy: 0.4 });
-      const rd = document.getElementById('chRead');
-      if (rd && rd.offsetParent !== null) out.push({ ag: 'sigma', el: rd, lbl: `ADX ${ctx ? ctx.adx : '—'} · PF ${ctx ? ctx.bt.pf : '—'}`, fx: 0.48, fy: 0.45 });
-      const cw = document.getElementById('ndChartWork');
-      if (cw && cw.offsetParent !== null) out.push({ ag: 'aegis', el: cw, lbl: ctx && ctx.hardVeto ? '🛑 Guard Active' : `✅ ${ctx ? ctx.paper.autoSz.contracts : 1} lots`, fx: 0.5, fy: 0.5 });
-    } else if (v === 'opt') {
-      vis('#oBody .panel, #oBody .tile, #oBody .oiwrap').slice(0, 5).forEach((el, k) => {
-        out.push({ ag: k % 2 === 0 ? 'pulse' : 'apex', el, lbl: k % 2 === 0 ? (ctx ? ctx.oiNote.slice(0, 24) : 'Options PCR') : 'Mapping OI Walls' });
-      });
-    } else if (v === 'log') {
-      const pb = document.getElementById('paperBox');
-      if (pb && pb.offsetParent !== null) out.push({ ag: 'aegis', el: pb, lbl: `Bal ₹${ctx ? Math.round(ctx.paper.bal).toLocaleString('en-IN') : '—'} · Runway ₹${ctx ? ctx.paper.runway.toLocaleString('en-IN') : '—'}`, fx: 0.4, fy: 0.4 });
-      const ac = document.getElementById('ndAegisCard');
-      if (ac && ac.offsetParent !== null) out.push({ ag: 'aegis', el: ac, lbl: ctx && ctx.hardVeto ? '🛑 Veto Guard' : '✅ Risk Verified', fx: 0.55, fy: 0.5 });
-      const ls = document.getElementById('logStats');
-      if (ls && ls.offsetParent !== null) out.push({ ag: 'sigma', el: ls, lbl: `Mem ${ctx ? ctx.mem.n + 't ' + ctx.mem.wr + '%WR' : 'Auditing'}`, fx: 0.5, fy: 0.5 });
-      vis('#logList .logrow').slice(0, 2).forEach(el => out.push({ ag: 'nexus', el, lbl: 'Reviewing Paper Outcome' }));
-    } else if (v === 'lab') {
-      vis('#v-lab .lbcard, #v-lab .panel').slice(0, 5).forEach((el, k) => {
-        out.push({ ag: k % 2 === 0 ? 'sigma' : 'apex', el, lbl: k % 2 === 0 ? `Testing Expectancy · Kelly ${ctx ? ctx.bt.halfKelly : 0}%` : 'Checking Strategy Edge' });
-      });
-    } else if (v === 'news') {
-      vis('#v-news .nwr, #v-news .panel').slice(0, 5).forEach((el, k) => {
-        out.push({ ag: k % 2 === 0 ? 'pulse' : 'nexus', el, lbl: k % 2 === 0 ? `Macro ${ctx ? ctx.macroRegime : 'Live'} · Sentiment` : 'Checking Catalyst Impact' });
-      });
-    } else if (v === 'algo') {
-      vis('#algoBody .nd-ag').forEach(el => {
-        const id = el.dataset.ag || 'nexus';
-        out.push({ ag: id, el, lbl: ND.ag[id]?.task || 'Active', fx: 0.5, fy: 0.5 });
-      });
-      const wf = document.getElementById('ndWarFeed');
-      if (wf && wf.offsetParent !== null) out.push({ ag: 'nexus', el: wf, lbl: `Verdict: ${ND.ag.nexus.stance} (${ND.ag.nexus.conf}%)`, fx: 0.5, fy: 0.5 });
-    }
-    return out;
-  }
-
-  let activeRoamAgents = [];
-  function ndRoamStep() {
-    if (document.hidden || !ND_CFG.roam || ND.busy || Date.now() < ND.userTouchUntil) return;
-    const sym = (S.view === 'chart' && S.chart.id && S.inst.get(S.chart.id)) ? S.inst.get(S.chart.id).def.sym : ND.sym;
-    const ctx = ND.lastCtx && ND.lastCtx.sym === sym ? ND.lastCtx : gatherFullTradeBotContext('d:' + sym);
-    const targets = ndCollectTabTargets(ctx);
-    if (!targets.length) return;
-
-    // Keep max 2 roaming cursors visible at a time so the screen stays alive & ultra-clean!
-    const pick = targets[ND.roamIdx % targets.length];
-    ND.roamIdx++;
-    if (!activeRoamAgents.includes(pick.ag)) {
-      activeRoamAgents.push(pick.ag);
-      if (activeRoamAgents.length > 2) {
-        const drop = activeRoamAgents.shift();
-        ndHideCursor(drop);
+  // REAL AGENT ACTION: glides cursor onto an ACTUAL UI button/tab/card, presses it visually, and executes real .click()!
+  async function ndAgentTap(agId, elOrSel, label, doClick = true, settleMs = 420) {
+    if (ND.abort) throw new Error('__STOP__');
+    const el = typeof elOrSel === 'string' ? document.querySelector(elOrSel) : elOrSel;
+    if (!el) return false;
+    const inFixed = !!(el.closest && el.closest('#lgDock, header.top, #ndMissionHud'));
+    if (!inFixed && el.scrollIntoView) {
+      const r0 = el.getBoundingClientRect();
+      if (r0.top < 84 || r0.bottom > window.innerHeight - 105) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        await ndSleep(320);
+        if (ND.abort) throw new Error('__STOP__');
       }
     }
-    const ok = ndMoveToEl(pick.ag, pick.el, pick.lbl, true, pick.fx ?? (0.3 + Math.random() * 0.4), pick.fy ?? (0.35 + Math.random() * 0.3), true);
-    if (ok) {
-      ND.ag[pick.ag].task = pick.lbl;
-      ndHighlight(pick.el, ND_AGENTS[pick.ag].color, 850);
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height) {
+      ndMoveCursor(agId, r.left + r.width / 2, r.top + r.height / 2, label, false);
+      await ndSleep(440);
+      if (ND.abort) throw new Error('__STOP__');
+      ndMoveCursor(agId, r.left + r.width / 2, r.top + r.height / 2, label, true);
+      el.style.setProperty('--ac', ND_AGENTS[agId].color);
+      el.classList.add('nd-ai-tap');
+      setTimeout(() => el.classList.remove('nd-ai-tap'), 260);
     }
+    if (doClick) {
+      try { el.click(); } catch (e) {}
+    }
+    if (settleMs > 0) await ndSleep(settleMs);
+    if (ND.abort) throw new Error('__STOP__');
+    return true;
   }
-
-  // Roam across whichever tab you're on every 2.4s!
-  setInterval(ndRoamStep, 2400);
 
   function ndSetHud(showFlag, stepIdx = 0, htmlTxt = '') {
     const h = document.getElementById('ndMissionHud');
@@ -10354,7 +10346,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     ndDrawRaf = requestAnimationFrame(() => ndRenderAiDrawings(force));
   };
 
-  // 60FPS Vertical Price-Scale Watcher (resizes AI Long/Short boxes & manual drSvg 1:1 on right-axis scroll/drag!)
   (function startVerticalScaleSync() {
     let lastProbe = '';
     const tick = () => {
@@ -10444,13 +10435,12 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   }
 
   /* ============================================================================
-     7. 2-ROUND ADVERSARIAL INSTITUTIONAL COUNCIL DEBATE (ULTRA-SMART BRAIN)
+     7. 2-ROUND ADVERSARIAL INSTITUTIONAL COUNCIL DEBATE
      ============================================================================ */
   function ndRefreshQuantState(sym) {
     const ctx = gatherFullTradeBotContext('d:' + sym);
     if (!ctx) return null;
     ND.lastCtx = ctx;
-    const st = ctx.stStruct || {};
     if (!ND.deepBusy) {
       ND.ag.apex.stance = ctx.isChoppy ? 'AVOID' : (ctx.side > 0 ? 'LONG' : ctx.side < 0 ? 'SHORT' : 'WAIT');
       ND.ag.apex.status = ctx.isChoppy ? `CHOP ${ctx.chop}` : `${ND.ag.apex.stance} ${ctx.mtfAlign}/4`;
@@ -10477,10 +10467,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   async function ndRunSmartCouncil(sym, userQuestion = '', ctxOverride = null) {
     if (ND.deepBusy) return null;
     const ctx = ctxOverride || ndRefreshQuantState(sym);
-    if (!ctx) {
-      toast('info', 'Warming up', `${sym} candles are still loading — retry in 3s.`, '', null, 3000);
-      return null;
-    }
+    if (!ctx) return null;
 
     ND.deepBusy = true;
     ['apex', 'sigma', 'pulse', 'aegis', 'nexus'].forEach(id => {
@@ -10494,21 +10481,19 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const qNote = userQuestion ? `\nDesk Head Question: "${userQuestion}"` : '';
 
     try {
-      // ROUND 1: ALL 4 SPECIALISTS ANALYZE IN PARALLEL (Promise.all)
       const [rA, rS, rP, rG] = await Promise.all([
-        // 📊 APEX: 4-TF + SMC + CHOP + Vol Expansion
         (async () => {
           const defaultSt = ctx.isChoppy ? 'WAIT' : (ctx.mtfBias > 0 ? 'LONG' : ctx.mtfBias < 0 ? 'SHORT' : 'WAIT');
           const fb = JSON.stringify({
             stance: defaultSt,
             conf: ctx.isChoppy ? 25 : Math.min(90, 44 + ctx.mtfAlign * 10 + (st.sweep !== 'NONE' ? 10 : 0)),
-            trap: ctx.isChoppy ? `CHOP ${ctx.chop} & ADX ${ctx.adx} signal a sideways whipsaw range.` : `Watch invalidation beyond ${defaultSt === 'LONG' ? ndShortP(ctx.sl) : ndShortP(ctx.sl)}.`,
+            trap: ctx.isChoppy ? `CHOP ${ctx.chop} & ADX ${ctx.adx} signal a sideways whipsaw range.` : `Watch invalidation beyond ${ndShortP(ctx.sl)}.`,
             summary: `${ctx.sym} @ ${ndShortP(ctx.px)} (${mtfStr}). Regime: ${ctx.regime} (CHOP ${ctx.chop}, ADX ${ctx.adx}, VolExp ${ctx.volExp}x). SMC: ${st.bos}, ${st.zoneTag} (${st.eqPct}%), Sweep: ${st.sweep}${st.ob ? ', ' + st.ob.label : ''}.`
           });
           const r = await ndAskBrain(
             ['gemini', 'groq', 'openrouter'],
-            'You are APEX, an elite Institutional SMC & Multi-Timeframe Chart Strategist. Be brutally honest: if CHOP >= 61.8 or ADX < 18 or 15m/1H conflict with 5m, you MUST output stance "WAIT" (never force a trade in chop!). Reply ONLY in JSON: {"stance":"LONG"|"SHORT"|"WAIT","conf":0-100,"trap":"1 sentence biggest technical trap","summary":"2 razor-sharp technical sentences citing exact levels."}',
-            `Asset: ${ctx.sym} @ ${ctx.px} (24h ${ctx.chg24}%) | Killzone: ${st.kz}\nRegime: ${ctx.regime} | CHOP(14): ${ctx.chop} (>=61.8 is CHOPPY) | ADX(14): ${ctx.adx} (<18 is CHOPPY) | ATR Expansion: ${ctx.volExp}x\n4-TF Matrix: ${mtfStr}\nSMC: ${st.bos} | Range: ${st.zoneTag} (${st.eqPct}%) | Sweep: ${st.sweep} | FVG: ${st.fvg ? st.fvg.label : 'None'} | OB: ${st.ob ? st.ob.label : 'None'} | EQH: ${st.eqHigh ? ndShortP(st.eqHigh) : 'No'} | EQL: ${st.eqLow ? ndShortP(st.eqLow) : 'No'}\nIndicators: VWAP ${ctx.vwap} | RSI ${ctx.rsi} | Checks: ${ctx.checks || 'N/A'}\nCandidate Levels: Entry ${ctx.entry}, SL ${ctx.sl}, T1 ${ctx.t1}${qNote}`,
+            'You are APEX, an elite Institutional SMC & Multi-Timeframe Chart Strategist. Be brutally honest: if CHOP >= 61.8 or ADX < 18 or 15m/1H conflict with 5m, you MUST output stance "WAIT". Reply ONLY in JSON: {"stance":"LONG"|"SHORT"|"WAIT","conf":0-100,"trap":"1 sentence biggest technical trap","summary":"2 razor-sharp technical sentences citing exact levels."}',
+            `Asset: ${ctx.sym} @ ${ctx.px} (24h ${ctx.chg24}%) | Killzone: ${st.kz}\nRegime: ${ctx.regime} | CHOP(14): ${ctx.chop} | ADX(14): ${ctx.adx} | ATR Expansion: ${ctx.volExp}x\n4-TF Matrix: ${mtfStr}\nSMC: ${st.bos} | Range: ${st.zoneTag} (${st.eqPct}%) | Sweep: ${st.sweep} | FVG: ${st.fvg ? st.fvg.label : 'None'} | OB: ${st.ob ? st.ob.label : 'None'} | EQH: ${st.eqHigh ? ndShortP(st.eqHigh) : 'No'} | EQL: ${st.eqLow ? ndShortP(st.eqLow) : 'No'}\nIndicators: VWAP ${ctx.vwap} | RSI ${ctx.rsi} | Checks: ${ctx.checks || 'N/A'}\nCandidate Levels: Entry ${ctx.entry}, SL ${ctx.sl}, T1 ${ctx.t1}${qNote}`,
             fb
           );
           const j = ndExtractJson(r.text) || { stance: defaultSt, conf: ctx.isChoppy ? 25 : 60, trap: '', summary: r.text };
@@ -10516,20 +10501,18 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
           ND.ag.apex = { status: `${stOut} ${Math.round(+j.conf || 50)}%`, cls: stOut === 'LONG' ? 'bull' : stOut === 'SHORT' ? 'bear' : 'done', stance: stOut, conf: Math.round(+j.conf || 50), brain: r.brain, task: st.bos || 'SMC' };
           return { ...j, stance: stOut, conf: Math.round(+j.conf || 50), brain: r.brain };
         })(),
-
-        // 🧪 SIGMA: Expectancy, PF, Half-Kelly, Lab, Desk Memory
         (async () => {
           const edgeGood = ctx.bt.trades >= 4 && ctx.bt.winRate >= 48 && ctx.bt.netR >= 0;
           const fb = JSON.stringify({
             stance: edgeGood ? 'SUPPORT' : 'CAUTION',
             conf: edgeGood ? 72 : 42,
             trap: !edgeGood ? `Negative or thin rolling expectancy (${ctx.bt.avgR}R/trade, PF ${ctx.bt.pf}).` : `Max DD ${ctx.bt.maxDdR}R; respect Half-Kelly ${ctx.bt.halfKelly}%.`,
-            summary: `300-bar BT: ${ctx.bt.trades}t, ${ctx.bt.winRate}% WR, ${ctx.bt.netR >= 0 ? '+' : ''}${ctx.bt.netR}R, PF ${ctx.bt.pf}, Half-Kelly ${ctx.bt.halfKelly}%. ${ctx.mem.text}`
+            summary: `Lab & 300-bar BT: ${ctx.bt.trades}t, ${ctx.bt.winRate}% WR, ${ctx.bt.netR >= 0 ? '+' : ''}${ctx.bt.netR}R, PF ${ctx.bt.pf}, Half-Kelly ${ctx.bt.halfKelly}%. ${ctx.mem.text}`
           });
           const r = await ndAskBrain(
             ['openrouter', 'gemini', 'groq'],
             'You are SIGMA, a ruthless Quant Statistician. Challenge weak expectancy, negative Profit Factor, or losing streaks from desk memory. Reply ONLY in JSON: {"stance":"SUPPORT"|"CAUTION"|"REJECT","conf":0-100,"trap":"1 sentence statistical warning","summary":"2 crisp quant sentences."}',
-            `Asset: ${ctx.sym}\n300-Bar Backtest (Option 1 Trail SL): Trades=${ctx.bt.trades}, WR=${ctx.bt.winRate}%, Net=${ctx.bt.netR}R, Avg=${ctx.bt.avgR}R/t, PF=${ctx.bt.pf}, MaxDD=${ctx.bt.maxDdR}R, Half-Kelly=${ctx.bt.halfKelly}%\nStrategy Lab: ${ctx.labBest}\nDesk Self-Learning Memory: ${ctx.mem.text}${qNote}`,
+            `Asset: ${ctx.sym}\n300-Bar Backtest: Trades=${ctx.bt.trades}, WR=${ctx.bt.winRate}%, Net=${ctx.bt.netR}R, Avg=${ctx.bt.avgR}R/t, PF=${ctx.bt.pf}, MaxDD=${ctx.bt.maxDdR}R, Half-Kelly=${ctx.bt.halfKelly}%\nStrategy Lab: ${ctx.labBest}\nDesk Memory: ${ctx.mem.text}${qNote}`,
             fb
           );
           const j = ndExtractJson(r.text) || { stance: edgeGood ? 'SUPPORT' : 'CAUTION', conf: 55, trap: '', summary: r.text };
@@ -10537,19 +10520,17 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
           ND.ag.sigma = { status: `${stOut} ${ctx.bt.winRate}%`, cls: stOut === 'SUPPORT' ? 'bull' : stOut === 'REJECT' ? 'bear' : 'done', stance: stOut, conf: Math.round(+j.conf || 55), brain: r.brain, task: `PF ${ctx.bt.pf}` };
           return { ...j, stance: stOut, conf: Math.round(+j.conf || 55), brain: r.brain };
         })(),
-
-        // 📰 PULSE: L2 Walls, Obstacle Detection, CVD Divergence, Options OI, News
         (async () => {
           const defP = ctx.orderflow.wallBlock ? 'NEUTRAL' : (ctx.orderflow.bidPct >= 56 && ctx.orderflow.cvdVal >= 0 ? 'BULLISH' : ctx.orderflow.bidPct <= 44 && ctx.orderflow.cvdVal <= 0 ? 'BEARISH' : 'NEUTRAL');
           const fb = JSON.stringify({
             stance: defP, conf: 62,
             trap: ctx.orderflow.wallBlock || (ctx.orderflow.cvdDiv !== 'ALIGNED' ? `CVD ${ctx.orderflow.cvdDiv}` : 'Watch sudden L2 spoofing walls.'),
-            summary: `L2 ${ctx.orderflow.bidPct}% Bids · CVD ${ctx.orderflow.cvdVal} (${ctx.orderflow.cvdDiv}) · ${ctx.oiNote}${ctx.orderflow.wallBlock ? ' · ⚠️ ' + ctx.orderflow.wallBlock : ''}.`
+            summary: `Heatmap L2 ${ctx.orderflow.bidPct}% Bids · CVD ${ctx.orderflow.cvdVal} (${ctx.orderflow.cvdDiv}) · ${ctx.oiNote}${ctx.orderflow.wallBlock ? ' · ⚠️ ' + ctx.orderflow.wallBlock : ''}.`
           });
           const r = await ndAskBrain(
             ['groq', 'openrouter', 'gemini'],
             'You are PULSE, Orderflow, Options OI & Macro Analyst. Flag Whale Wall obstacles, CVD divergences, Exhaustion warnings, Options OI walls, and breaking news. Reply ONLY in JSON: {"stance":"BULLISH"|"BEARISH"|"NEUTRAL","conf":0-100,"trap":"1 sentence liquidity/macro trap","summary":"2 sharp sentences citing exact flow/OI numbers."}',
-            `Asset: ${ctx.sym} @ ${ctx.px}\nL2 Orderbook: ${ctx.orderflow.bidPct}% Bids | BidWall=${ctx.orderflow.bWall || 'N/A'} | AskWall=${ctx.orderflow.aWall || 'N/A'} | Obstacle=${ctx.orderflow.wallBlock || 'None'}\nCVD: ${ctx.orderflow.cvdVal} (${ctx.orderflow.cvdDiv}) | Exhaustion: ${ctx.orderflow.exWarn ? (ctx.orderflow.exWarn.q.s > 0 ? 'Accumulation' : 'Distribution') : 'None'}\nOptions OI: ${ctx.oiNote}\nMacro: ${ctx.macroRegime} | Event Pause: ${ctx.evPauseObj ? ctx.evPauseObj.name : 'None'}\nNews: ${ctx.relNews.map(n => n.title).slice(0, 3).join(' | ') || 'Quiet'}${qNote}`,
+            `Asset: ${ctx.sym} @ ${ctx.px}\nL2 Heatmap: ${ctx.orderflow.bidPct}% Bids | BidWall=${ctx.orderflow.bWall || 'N/A'} | AskWall=${ctx.orderflow.aWall || 'N/A'} | Obstacle=${ctx.orderflow.wallBlock || 'None'}\nCVD: ${ctx.orderflow.cvdVal} (${ctx.orderflow.cvdDiv}) | Exhaustion: ${ctx.orderflow.exWarn ? (ctx.orderflow.exWarn.q.s > 0 ? 'Accumulation' : 'Distribution') : 'None'}\nOptions OI: ${ctx.oiNote}\nMacro: ${ctx.macroRegime} | Event Pause: ${ctx.evPauseObj ? ctx.evPauseObj.name : 'None'}\nNews: ${ctx.relNews.map(n => n.title).slice(0, 3).join(' | ') || 'Quiet'}${qNote}`,
             fb
           );
           const j = ndExtractJson(r.text) || { stance: defP, conf: 60, trap: '', summary: r.text };
@@ -10557,8 +10538,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
           ND.ag.pulse = { status: `${stOut} ${ctx.orderflow.bidPct}%`, cls: stOut === 'BULLISH' ? 'bull' : stOut === 'BEARISH' ? 'bear' : 'done', stance: stOut, conf: Math.round(+j.conf || 60), brain: r.brain, task: `L2 ${ctx.orderflow.bidPct}%` };
           return { ...j, stance: stOut, conf: Math.round(+j.conf || 60), brain: r.brain };
         })(),
-
-        // 🛡️ AEGIS: Hard Veto + Chop Block + Correlation Guard + Loss-Streak Auto-Scaler
         (async () => {
           const fb = JSON.stringify({
             stance: ctx.hardVeto ? 'VETO' : 'PASS',
@@ -10581,7 +10560,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         })()
       ]);
 
-      // ROUND 2: NEXUS CHIEF STRATEGIST CROSS-EXAMINATION & STRICT ANTI-CHOP / CONSENSUS GATE
       const aegisVeto = ctx.hardVeto || rG.stance === 'VETO' || ctx.isChoppy;
       const apexDir = rA.stance === 'LONG' ? 1 : rA.stance === 'SHORT' ? -1 : 0;
       const pulseAgainst = (apexDir > 0 && rP.stance === 'BEARISH') || (apexDir < 0 && rP.stance === 'BULLISH');
@@ -10612,7 +10590,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
 
       const nRes = await ndAskBrain(
         ['gemini', 'groq', 'openrouter'],
-        'You are NEXUS, Chief Investment Officer cross-examining 4 specialist agents. Be ULTRA-SELECTIVE: capital preservation beats forcing trades. If AEGIS Veto is YES, or CHOP >= 61.8, or ADX < 18, or Orderflow/Higher-TFs strongly contradict APEX, you MUST output action "WAIT" and state the exact breakout prices to wait for. Reply ONLY in valid JSON: {"action":"BUY"|"SELL"|"WAIT","confidence":0-100,"devil":"1 sharp sentence naming the #1 trap","summary":"2 decisive executive sentences."}',
+        'You are NEXUS, Chief Investment Officer cross-examining 4 specialist agents. Be ULTRA-SELECTIVE: capital preservation beats forcing trades. If AEGIS Veto is YES, or CHOP >= 61.8, or ADX < 18, or Orderflow/Higher-TFs strongly contradict APEX, you MUST output action "WAIT" and state the exact breakout prices to wait for. Reply ONLY in JSON: {"action":"BUY"|"SELL"|"WAIT","confidence":0-100,"devil":"1 sharp sentence naming the #1 trap","summary":"2 decisive executive sentences."}',
         `Asset: ${ctx.sym} @ ${ctx.px} | Regime: ${ctx.regime} (CHOP ${ctx.chop}, ADX ${ctx.adx}) | Min Conf: ${minConf}% | AEGIS Veto: ${aegisVeto ? 'YES (' + avoidWhy + ')' : 'NO'} | Whale Obstacle: ${ctx.orderflow.wallBlock || 'None'}\nWatch Breakout Above: ${watchAbove} | Below: ${watchBelow}\nAPEX (${rA.stance} ${rA.conf}%): ${rA.summary} | Trap: ${rA.trap}\nSIGMA (${rS.stance} ${rS.conf}%): ${rS.summary} | Trap: ${rS.trap}\nPULSE (${rP.stance} ${rP.conf}%): ${rP.summary} | Trap: ${rP.trap}\nAEGIS (${rG.stance}): ${rG.summary}${qNote}`,
         fbNex
       );
@@ -10622,7 +10600,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       if (!['BUY', 'SELL', 'WAIT'].includes(action)) action = 'WAIT';
       let conf = Math.max(0, Math.min(100, Math.round(+nj.confidence || baseConf)));
 
-      // IRONCLAD FINAL SAFETY GATE: Never allow BUY/SELL if Choppy, Hard Veto, Obstacle Wall, or Below Min Confidence!
       if (aegisVeto || ctx.isChoppy || sigmaReject || blockedByWall || conf < minConf) {
         action = 'WAIT';
         if (ctx.isChoppy || aegisVeto) conf = Math.min(conf, 45);
@@ -10645,11 +10622,10 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       ND.dockState.nexus = { txt: ND.ag.nexus.status, col: action === 'BUY' ? '#00e89d' : action === 'SELL' ? '#ff3b6b' : '#ffd166' };
 
       let openedTr = null;
-      if (ND_CFG.auto && !aegisVeto && (action === 'BUY' || action === 'SELL') && !ctx.it.active) {
+      if (ND_CFG.autoTrade && !aegisVeto && (action === 'BUY' || action === 'SELL') && !ctx.it.active) {
         openedTr = ndExecutePaperTrade(ctx, action === 'BUY' ? 1 : -1, conf, note);
       }
 
-      // Log all 5 agents cleanly into the Inter-Agent Debate Feed
       ndPushMsg('apex', rA.summary, [[`APEX: ${rA.stance} (${rA.conf}%)`, rA.stance === 'LONG' ? 'up' : rA.stance === 'SHORT' ? 'dn' : 'am'], [`CHOP ${ctx.chop} · ADX ${ctx.adx}`, '']], rA.brain);
       ndPushMsg('sigma', rS.summary, [[`SIGMA: ${rS.stance}`, rS.stance === 'SUPPORT' ? 'up' : rS.stance === 'REJECT' ? 'dn' : 'am'], [`Kelly ${ctx.bt.halfKelly}%`, '']], rS.brain);
       ndPushMsg('pulse', rP.summary, [[`PULSE: ${rP.stance}`, rP.stance === 'BULLISH' ? 'up' : rP.stance === 'BEARISH' ? 'dn' : 'am'], [`L2 ${ctx.orderflow.bidPct}%`, '']], rP.brain);
@@ -10670,64 +10646,110 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   }
 
   /* ============================================================================
-     8. FULL MULTI-TAB CHOREOGRAPHED CHART MISSION ("🧠 Analysis This Chart")
-        CRITICAL FIX: NEVER DRAWS LONG/SHORT POSITION BOX IF VERDICT IS WAIT / CHOPPY / VETO!
+     8. REAL AUTONOMOUS MULTI-TAB WORKFLOW ENGINE (EVERY AGENT TAPS REAL BUTTONS & CALCULATES REAL DATA!)
+        Step 1: NEXUS taps Scan tab -> evaluates BTC/ETH/Gold cards -> taps target coin to open Chart
+        Step 2: APEX taps 15m -> reads 15m HTF -> taps 5m -> maps SMC HH/LL, RES/SUP & Ray
+        Step 3: PULSE taps Heatmap -> taps CVD -> taps Options tab (BTC/ETH) -> taps News tab
+        Step 4: SIGMA taps Lab tab -> taps BTC/ETH/Gold market button -> computes Backtest & Half-Kelly
+        Step 5: AEGIS taps Signals tab -> audits Paper Balance, Daily Runway & Auto-Lots step by step
+        Step 6: NEXUS taps Council tab -> completes 2-round LLM debate -> taps Chart tab ->
+                draws Long/Short ONLY if valid BUY/SELL (ZERO position drawn if Choppy/Avoid/Veto!)
      ============================================================================ */
-  async function ndRunFullChartAnalysis(instIdOverride = null) {
+  async function ndRunRealAutonomousCycle(forcedInstId = null, skipScanner = false) {
     if (ND.busy) return;
-    const targetId = instIdOverride || (S.view === 'chart' ? S.chart.id : 'd:' + ND.sym) || 'd:BTCUSD';
-    const it = S.inst.get(targetId);
-    if (!it || !it.b1 || it.b1.length < 40) {
-      toast('info', 'Warming up', 'Market candles are still loading — retry in 3 seconds.', '', null, 3500);
-      return;
-    }
-
     ND.busy = true;
     ND.abort = false;
-    ND.sym = it.def.sym || 'BTCUSD';
+    ndSyncDriveBtn();
     const btnA = document.getElementById('ndAnalyzeChart');
-    if (btnA) { btnA.disabled = true; btnA.textContent = '⏳ 5 Agents Analyzing…'; }
+    if (btnA) { btnA.disabled = true; btnA.textContent = '⏳ Agents Working…'; }
     const checkStop = () => { if (ND.abort) throw new Error('__STOP__'); };
 
     try {
-      if (S.view !== 'chart' || S.chart.id !== targetId) { openChart(targetId); await ndSleep(320); }
-      ndRenderCornerDock(false);
       ndHideAllCursors();
-      activeRoamAgents = [];
+      ndRenderCornerDock(false);
 
-      const useBars = (S.view === 'chart' && S.chart.id === targetId && S.chart.bars && S.chart.bars.length >= 40) ? S.chart.bars : null;
+      // ---- STEP 1: NEXUS TAPS SCANNER TAB & PICKS MARKET ----
+      let targetId = forcedInstId;
+      if (!skipScanner) {
+        ndSetHud(true, 0, `<b>1/6 · Scanner (NEXUS)</b> — Scanning BTC, ETH &amp; Gold live cards`);
+        if (S.view !== 'scan') {
+          await ndAgentTap('nexus', '#nav button[data-v="scan"]', 'Opening Scanner', true, 480);
+        }
+        const ids = ['d:BTCUSD', 'd:ETHUSD', 'd:XAUTUSD'];
+        let bestId = ids[ND.cycleIdx % ids.length], bestScore = -999;
+        for (const id of ids) {
+          const itC = S.inst.get(id);
+          if (!itC || !itC.b1 || itC.b1.length < 40) continue;
+          const c0 = gatherFullTradeBotContext(id);
+          const cardEl = document.getElementById('c-' + id);
+          if (cardEl && c0) {
+            await ndAgentTap('nexus', cardEl, `${c0.sym} · CHOP ${c0.chop} · ADX ${c0.adx}`, false, 240);
+            ndHighlight(cardEl, '#00e89d', 700);
+          }
+          if (!targetId && c0) {
+            // Prioritize trending / active setup coins, otherwise rotate cleanly across BTC -> ETH -> Gold!
+            const sc = (c0.isChoppy ? -20 : 25) + (c0.it.pend ? 35 : 0) + c0.mtfAlign * 6 + (id === ids[ND.cycleIdx % ids.length] ? 8 : 0);
+            if (sc > bestScore) { bestScore = sc; bestId = id; }
+          }
+        }
+        if (!targetId) { targetId = bestId; ND.cycleIdx++; }
+        const pickCard = document.getElementById('c-' + targetId);
+        if (pickCard) {
+          await ndAgentTap('nexus', pickCard, `Opening ${targetId.replace('d:', '')} Chart`, false, 180);
+        }
+        openChart(targetId);
+        await ndSleep(520); checkStop();
+        ndHideCursor('nexus');
+      } else {
+        targetId = targetId || (S.view === 'chart' ? S.chart.id : 'd:' + ND.sym) || 'd:BTCUSD';
+        if (S.view !== 'chart' || S.chart.id !== targetId) { openChart(targetId); await ndSleep(460); }
+      }
+
+      const it = S.inst.get(targetId);
+      if (!it || !it.b1 || it.b1.length < 40) throw new Error('Candles still warming up');
+      ND.sym = it.def.sym || 'BTCUSD';
+
+      // ---- STEP 2: APEX TAPS 15m -> READS HTF -> TAPS 5m -> DRAWS CLEAN SMC STRUCTURE ----
+      ndSetHud(true, 1, `<b>2/6 · Chart (APEX)</b> — Tapping 15m &amp; 5m to map SMC structure on ${ND.sym}`);
+      const tf15Btn = document.querySelector('#chTf button[data-tf="15"]');
+      if (tf15Btn) {
+        await ndAgentTap('apex', tf15Btn, 'Checking 15m HTF Trend', true, 780);
+      }
+      const tf5Btn = document.querySelector('#chTf button[data-tf="5"]');
+      if (tf5Btn) {
+        await ndAgentTap('apex', tf5Btn, 'Switching to 5m Execution TF', true, 780);
+      }
+
+      const useBars = (S.chart.bars && S.chart.bars.length >= 40) ? S.chart.bars : null;
       const ctx = gatherFullTradeBotContext(targetId, useBars);
       if (!ctx) throw new Error('Not enough candles yet');
       const bars = ctx.bars;
       const st = ctx.stStruct || { keyHigh: { t: bars[bars.length - 1].t, p: ctx.px * 1.005, tag: 'SH' }, keyLow: { t: bars[bars.length - 1].t, p: ctx.px * 0.995, tag: 'SL' }, resPx: ctx.px * 1.005, supPx: ctx.px * 0.995, watchAbove: ctx.px * 1.004, watchBelow: ctx.px * 0.996, ray: null, bos: 'RANGE', sweep: 'NONE', zoneTag: 'EQUILIBRIUM', eqPct: 50 };
       const drawKey = `${targetId}|${S.chart.tf || 5}`;
 
-      // Start the 2-round parallel LLM debate IMMEDIATELY while choreography runs!
-      const councilP = ndRunSmartCouncil(ctx.sym, '', ctx);
-
+      // Clear old drawings & zoom cleanly onto last 75 candles
       ND.drawings[drawKey] = [];
       ND.lastSvgSig = '';
       if (CH) {
         CH.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 75), to: bars.length + 12 });
-        await ndSleep(140);
+        await ndSleep(150);
       }
-      document.getElementById('ndCwTitle').textContent = `⚡ 5 Agents Auditing ${ctx.sym}`;
-      document.getElementById('ndCwSub').textContent = 'Chart Structure → Orderflow/OI → Paper Risk Guard → Final Gate (Only draws position if valid!)';
+
+      document.getElementById('ndCwTitle').textContent = `⚡ Autonomous Agents Working on ${ctx.sym}`;
+      document.getElementById('ndCwSub').textContent = 'Real tab clicks & calculations in progress · Tap "✋ Stop AI" at top anytime';
       document.getElementById('ndCwList').innerHTML = '';
       document.getElementById('ndCwVerdict').hidden = true;
 
-      // STEP 1: CHART TAB — APEX marks ONLY clean market structure (Key High, Key Low, RES, SUP, Ray — NO position yet!)
-      ndSetHud(true, 0, `<b>Step 1/4 · Chart</b> — APEX mapping SMC ${st.bos}, CHOP ${ctx.chop} &amp; key levels`);
       const wrap = document.getElementById('ndChartWrap');
       const W = wrap ? wrap.clientWidth : 340, H = wrap ? wrap.clientHeight : 380, plotW = W - 76;
 
       ndMoveToChart('apex', ndTimeToX(bars, st.keyHigh.t) ?? plotW * 0.45, ndPriceToY(st.keyHigh.p) ?? H * 0.25, `${st.keyHigh.tag} ${ndShortP(st.keyHigh.p)}`, true);
       ndAddDrawing({ type: 'tag', t: st.keyHigh.t, p: st.keyHigh.p, pos: 'above', label: st.keyHigh.tag, color: '#ff3b6b' });
-      await ndSleep(330); checkStop();
+      await ndSleep(320); checkStop();
 
       ndMoveToChart('apex', ndTimeToX(bars, st.keyLow.t) ?? plotW * 0.55, ndPriceToY(st.keyLow.p) ?? H * 0.75, `${st.keyLow.tag} ${ndShortP(st.keyLow.p)}`, true);
       ndAddDrawing({ type: 'tag', t: st.keyLow.t, p: st.keyLow.p, pos: 'below', label: st.keyLow.tag, color: '#00e89d' });
-      await ndSleep(330); checkStop();
+      await ndSleep(320); checkStop();
 
       ndMoveToChart('apex', plotW * 0.6, ndPriceToY(st.resPx) ?? H * 0.22, `RES ${ndShortP(st.resPx)}`, true);
       ndAddDrawing({ type: 'hline', p: st.resPx, label: `RES ${ndShortP(st.resPx)}`, color: '#ff3b6b', dash: '5 4', w: 1.2 });
@@ -10738,7 +10760,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       await ndSleep(250); checkStop();
 
       if (st.ray) {
-        ndMoveToChart('apex', ndTimeToX(bars, st.ray.a.t) ?? plotW * 0.3, ndPriceToY(st.ray.a.p) ?? H * 0.5, 'Anchoring Ray', true);
+        ndMoveToChart('apex', ndTimeToX(bars, st.ray.a.t) ?? plotW * 0.3, ndPriceToY(st.ray.a.p) ?? H * 0.5, 'Anchoring Trend Ray', true);
         await ndSleep(220); checkStop();
         ndMoveToChart('apex', ndTimeToX(bars, st.ray.b.t) ?? plotW * 0.7, ndPriceToY(st.ray.b.p) ?? H * 0.5, st.ray.label, true);
         ndAddDrawing({ type: 'ray', t1: st.ray.a.t, p1: st.ray.a.p, t2: st.ray.b.t, p2: st.ray.b.p, color: st.ray.kind === 'sup' ? '#38e8ff' : '#ff9f43' });
@@ -10747,79 +10769,116 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       ndHideCursor('apex');
       ndPushChartWork('apex', `${ctx.regime} · CHOP ${ctx.chop} · ADX ${ctx.adx} · 4-TF ${ctx.mtfAlign}/4 · ${st.bos} (${st.zoneTag} ${st.eqPct}%).`);
 
-      // STEP 2: PULSE inspects live Orderflow Dock right on Chart + SIGMA checks Backtest
-      ndSetHud(true, 1, `<b>Step 2/4 · Flow &amp; Edge</b> — PULSE scanning L2 Walls/CVD · SIGMA verifying Expectancy`);
-      const pfdEl = document.getElementById('proFlowDock');
-      if (pfdEl) {
-        pfdEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        await ndSleep(280); checkStop();
-        ndMoveToEl('pulse', pfdEl, `L2 ${ctx.orderflow.bidPct}% · ${ctx.orderflow.wallBlock ? 'Wall Block!' : 'CVD ' + ctx.orderflow.cvdDiv}`, true, 0.45, 0.4);
-        ndHighlight(pfdEl, '#ffd166', 1000);
-        await ndSleep(460); checkStop();
+      // ---- STEP 3: PULSE ACTUALLY TAPS HEATMAP -> CVD -> OPTIONS TAB -> NEWS TAB ----
+      ndSetHud(true, 2, `<b>3/6 · Flow &amp; News (PULSE)</b> — Tapping Heatmap, CVD, Options OI &amp; News`);
+      const hmBtn = document.querySelector('#pfdTabs button[data-pm="hm"]');
+      if (hmBtn) await ndAgentTap('pulse', hmBtn, `Heatmap · L2 ${ctx.orderflow.bidPct}% Bids`, true, 520);
+      const cvdBtn = document.querySelector('#pfdTabs button[data-pm="cvd"]');
+      if (cvdBtn) await ndAgentTap('pulse', cvdBtn, `CVD ${ctx.orderflow.cvdVal} (${ctx.orderflow.cvdDiv})`, true, 520);
+      const allBtn = document.querySelector('#pfdTabs button[data-pm="all"]');
+      if (allBtn) try { allBtn.click(); } catch (e) {}
+
+      // Tap real Options tab for BTC / ETH
+      if (ctx.sym === 'BTCUSD' || ctx.sym === 'ETHUSD') {
+        await ndAgentTap('pulse', '#nav button[data-v="opt"]', 'Opening Options OI', true, 580);
+        const uKey = ctx.sym === 'BTCUSD' ? 'BTC' : 'ETH';
+        const omBtn = document.querySelector(`#oMode button[data-u="${uKey}"]`);
+        if (omBtn) await ndAgentTap('pulse', omBtn, `Reading ${uKey} PCR & OI Walls`, true, 560);
+      }
+
+      // Tap real News tab
+      await ndAgentTap('pulse', '#nav button[data-v="news"]', 'Checking Breaking News', true, 560);
+      const firstNews = document.querySelector('#nwBody .nwr, #nwBody .panel');
+      if (firstNews) {
+        await ndAgentTap('pulse', firstNews, `Macro ${ctx.macroRegime} · ${ctx.relNews.length} Headlines`, false, 340);
+        ndHighlight(firstNews, '#ffd166', 700);
       }
       ndHideCursor('pulse');
-      ndPushChartWork('pulse', `L2 ${ctx.orderflow.bidPct}% Bids · CVD ${ctx.orderflow.cvdDiv} · ${ctx.oiNote}${ctx.orderflow.wallBlock ? ' · ⚠️ ' + ctx.orderflow.wallBlock : ''}.`);
-      ndPushChartWork('sigma', `BT ${ctx.bt.trades}t · ${ctx.bt.winRate}% WR · PF ${ctx.bt.pf} · Half-Kelly ${ctx.bt.halfKelly}% · Lab ${ctx.labBest}.`);
 
-      // STEP 3: AUTO-SWITCH TO SIGNALS TAB -> AEGIS AUDITS LIVE PAPER RISK & VETO RULES
-      ndSetHud(true, 2, `<b>Step 3/4 · Signals</b> — AEGIS auditing Paper Balance, CHOP Guard &amp; Auto-Lots`);
-      show('log');
-      await ndSleep(320); checkStop();
+      // ---- STEP 4: SIGMA ACTUALLY TAPS LAB TAB & CLICKS MARKET FILTER ----
+      ndSetHud(true, 3, `<b>4/6 · Strategy Lab (SIGMA)</b> — Tapping Lab &amp; auditing ${ctx.sym} Expectancy`);
+      await ndAgentTap('sigma', '#nav button[data-v="lab"]', 'Opening Strategy Lab', true, 520);
+      const labK = ctx.sym === 'BTCUSD' ? 'BTC' : ctx.sym === 'ETHUSD' ? 'ETH' : 'GOLD';
+      const lbBtn = document.querySelector(`#lbIx button[data-k="${labK}"]`);
+      if (lbBtn) await ndAgentTap('sigma', lbBtn, `Testing ${labK} Lab Strategies`, true, 520);
+      const lbCard = document.querySelector('#lbGrid .lbcard, #lbGrid .panel');
+      if (lbCard) {
+        await ndAgentTap('sigma', lbCard, `BT ${ctx.bt.winRate}% WR · PF ${ctx.bt.pf} · Kelly ${ctx.bt.halfKelly}%`, false, 360);
+        ndHighlight(lbCard, '#9f7fff', 750);
+      }
+      ndHideCursor('sigma');
+
+      // ---- STEP 5: AEGIS ACTUALLY TAPS SIGNALS TAB & CALCULATES LIVE PAPER RISK STEP-BY-STEP ----
+      ndSetHud(true, 4, `<b>5/6 · Risk Audit (AEGIS)</b> — Tapping Signals &amp; calculating Paper Risk / Veto`);
+      await ndAgentTap('aegis', '#nav button[data-v="log"]', 'Opening Signals & Paper Account', true, 520);
+
+      // Re-gather fresh context AFTER PULSE loaded live Options OI + News + Lab!
+      const freshCtx = gatherFullTradeBotContext(targetId, useBars) || ctx;
+      // Fire 2-round parallel LLM cross-examination NOW with ALL gathered real data!
+      const councilP = ndRunSmartCouncil(freshCtx.sym, '', freshCtx);
+
+      const pBox = document.getElementById('paperBox');
+      if (pBox) {
+        await ndAgentTap('aegis', pBox, `Paper Bal ₹${Math.round(freshCtx.paper.bal).toLocaleString('en-IN')}`, false, 320);
+        ndHighlight(pBox, '#ff3b6b', 900);
+      }
+
       const aCard = document.getElementById('ndAegisCard'), aSteps = document.getElementById('ndAegisSteps');
       if (aSteps) aSteps.innerHTML = '';
-      if (aCard) aCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      await ndSleep(220); checkStop();
-      ndHighlight(aCard, '#ff3b6b', 1900);
-      const sz = ctx.paper.autoSz, coinsStr = `${sz.coins.toFixed(sz.cv < 0.01 ? 3 : 2)} ${ctx.sym.replace('USD', '')}`;
+      if (aCard) {
+        aCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        await ndSleep(260); checkStop();
+        ndHighlight(aCard, '#ff3b6b', 2000);
+      }
+      const sz = freshCtx.paper.autoSz, coinsStr = `${sz.coins.toFixed(sz.cv < 0.01 ? 3 : 2)} ${freshCtx.sym.replace('USD', '')}`;
       const calcSteps = [
-        { k: `1. Paper Balance × ${ctx.paper.effPct}% (${ctx.paper.riskScale}x)`, v: `₹${Math.round(ctx.paper.bal).toLocaleString('en-IN')} → ₹${Math.round(sz.riskINR).toLocaleString('en-IN')}`, col: '#38e8ff' },
-        { k: `2. Chop & Trend Filter`, v: `CHOP ${ctx.chop} (<61.8) · ADX ${ctx.adx} (≥18) · ${ctx.regime}`, col: ctx.isChoppy ? '#ff3b6b' : '#00e89d' },
+        { k: `1. Paper Balance × ${freshCtx.paper.effPct}% (${freshCtx.paper.riskScale}x)`, v: `₹${Math.round(freshCtx.paper.bal).toLocaleString('en-IN')} → ₹${Math.round(sz.riskINR).toLocaleString('en-IN')}`, col: '#38e8ff' },
+        { k: `2. Chop & Trend Gate`, v: `CHOP ${freshCtx.chop} (<61.8) · ADX ${freshCtx.adx} (≥18) · ${freshCtx.regime}`, col: freshCtx.isChoppy ? '#ff3b6b' : '#00e89d' },
         { k: `3. Volatility Auto-Lots`, v: `${sz.contracts} lots (${coinsStr}) · Risk ₹${Math.round(sz.riskReal).toLocaleString('en-IN')}`, col: '#ffd166' },
-        { k: `4. Daily Runway & Correlation`, v: `Runway ₹${ctx.paper.runway.toLocaleString('en-IN')}${ctx.paper.peerCorr ? ' · 0.5x BTC/ETH Corr' : ' · Clear'}`, col: ctx.hardVeto ? '#ff3b6b' : '#00e89d' }
+        { k: `4. Runway & Correlation`, v: `Runway ₹${freshCtx.paper.runway.toLocaleString('en-IN')}${freshCtx.paper.peerCorr ? ' · 0.5x BTC/ETH Corr' : ' · Clear'}`, col: freshCtx.hardVeto ? '#ff3b6b' : '#00e89d' }
       ];
       for (let idx = 0; idx < calcSteps.length; idx++) {
         const s = calcSteps[idx];
-        ndMoveToEl('aegis', aCard, s.v.slice(0, 26), true, 0.35 + idx * 0.14, 0.4 + idx * 0.1);
         const row = document.createElement('div');
         row.className = 'nd-rc-s';
         row.style.setProperty('--rc-c', s.col);
         row.innerHTML = `<span>${esc(s.k)}</span><b>${esc(s.v)}</b>`;
-        aSteps.appendChild(row);
-        await ndSleep(330); checkStop();
+        if (aSteps) aSteps.appendChild(row);
+        await ndAgentTap('aegis', row, s.v.slice(0, 26), false, 240);
       }
-      ND.lastRisk = { sym: ctx.sym, steps: calcSteps, hardVeto: ctx.hardVeto, vetoReason: ctx.vetoReasons[0] || '', lots: sz.contracts, coinsStr, riskRs: sz.riskReal };
+      ND.lastRisk = { sym: freshCtx.sym, steps: calcSteps, hardVeto: freshCtx.hardVeto, vetoReason: freshCtx.vetoReasons[0] || '', lots: sz.contracts, coinsStr, riskRs: sz.riskReal };
       ndRenderAegisCard(ND.lastRisk);
-      await ndSleep(460); checkStop();
+      await ndSleep(360); checkStop();
       ndHideCursor('aegis');
-      ndPushChartWork('aegis', ctx.hardVeto ? `🛑 HARD VETO: ${ctx.vetoReasons.join(' · ')}` : `✅ Risk Approved: ${sz.contracts} lots · Runway ₹${ctx.paper.runway.toLocaleString('en-IN')}.`);
 
-      // STEP 4: RETURN TO CHART -> AWAIT FINAL VERDICT FIRST!
-      // ONLY DRAW LONG/SHORT POSITION BOX IF VERDICT IS A VALID BUY OR SELL (NEVER ON WAIT / CHOPPY / VETO!)
-      ndSetHud(true, 3, `<b>Step 4/4 · Final Gate</b> — NEXUS verifying consensus before drawing any position`);
-      show('chart');
-      await ndSleep(300); checkStop();
-      if (CH) {
-        CH.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 75), to: bars.length + 12 });
-        await ndSleep(120);
-      }
+      // ---- STEP 6: NEXUS TAPS COUNCIL TAB -> READS FINAL DEBATE -> TAPS CHART TAB FOR FINAL ACTION ----
+      ndSetHud(true, 5, `<b>6/6 · Final Verdict (NEXUS)</b> — Cross-examining all 4 agents &amp; deciding`);
+      await ndAgentTap('nexus', '#nav button[data-v="algo"]', 'Synthesizing Council Debate', true, 480);
 
       const res = await councilP;
+      checkStop();
       const action = res?.action || 'WAIT';
       const conf = res?.conf || 30;
       const note = res?.note || 'Standing down.';
       const devil = res?.devil || '';
-      const isTradeValid = (action === 'BUY' || action === 'SELL') && !res?.aegisVeto && !ctx.hardVeto && !ctx.isChoppy;
+      const isTradeValid = (action === 'BUY' || action === 'SELL') && !res?.aegisVeto && !freshCtx.hardVeto && !freshCtx.isChoppy;
+
+      const wf = document.getElementById('ndWarFeed');
+      if (wf) await ndAgentTap('nexus', wf, `Verdict: ${action} (${conf}%)`, false, 520);
+
+      // Tap back to Chart tab to lock final verdict (or keep chart clean if AVOID!)
+      await ndAgentTap('nexus', '#nav button[data-v="chart"]', isTradeValid ? `Plotting ${action} Bracket` : 'Returning to Chart (AVOID)', true, 520);
+      if (CH) {
+        CH.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 75), to: bars.length + 12 });
+        await ndSleep(140);
+      }
 
       const lastBar = bars[bars.length - 1], stepS = (S.chart.tf || 5) * 60, tFut = lastBar.t + stepS * 10;
       const xNow = ndTimeToX(bars, lastBar.t) ?? plotW * 0.78, xFrom = bars[Math.max(0, bars.length - 28)].t;
 
       if (isTradeValid) {
-        // ✅ GENUINE HIGH-CONVICTION TRADE ONLY -> Draw Entry / SL / T1 & Long/Short Position Box!
         const tradeSide = action === 'BUY' ? 1 : -1;
-        const tEntry = ctx.px;
-        const tSL = tEntry - tradeSide * ctx.dist;
-        const tT1 = tEntry + tradeSide * ctx.dist;
-
+        const tEntry = freshCtx.px, tSL = tEntry - tradeSide * freshCtx.dist, tT1 = tEntry + tradeSide * freshCtx.dist;
         ndMoveToChart('nexus', xNow - 14, ndPriceToY(tSL) ?? H * 0.68, `SL ${ndShortP(tSL)}`, true);
         ndAddDrawing({ type: 'zone', t1: lastBar.t, t2: tFut, hi: Math.max(tEntry, tSL), lo: Math.min(tEntry, tSL), color: '#ff3b6b', op: 0.14 });
         ndAddDrawing({ type: 'hline', p: tSL, xFrom, label: `SL ${ndShortP(tSL)}`, color: '#ff3b6b', dash: '4 3', w: 1.6 });
@@ -10830,14 +10889,18 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         ndAddDrawing({ type: 'hline', p: tT1, xFrom, label: `T1 ${ndShortP(tT1)}`, color: '#00e89d', w: 1.8 });
         ndAddDrawing({ type: 'hline', p: tEntry, xFrom: bars[Math.max(0, bars.length - 18)].t, label: `${action} ${ndShortP(tEntry)}`, color: '#38e8ff', dash: '2 2', w: 1.3 });
       } else {
-        // 🛑 CHOPPY / VETO / WAIT -> ZERO LONG OR SHORT POSITION DRAWN!
-        ndMoveToChart('nexus', xNow - 24, ndPriceToY(ctx.px) ?? H * 0.5, '⏸ NO TRADE · AVOID', true);
+        // STRICT AVOID GATE: ZERO Long/Short box drawn!
+        ndMoveToChart('nexus', xNow - 24, ndPriceToY(freshCtx.px) ?? H * 0.5, '⏸ NO TRADE · AVOID', true);
         await ndSleep(360);
       }
 
+      ndPushChartWork('pulse', `L2 ${freshCtx.orderflow.bidPct}% Bids · CVD ${freshCtx.orderflow.cvdDiv} · ${freshCtx.oiNote}.`);
+      ndPushChartWork('sigma', `BT ${freshCtx.bt.trades}t · ${freshCtx.bt.winRate}% WR · PF ${freshCtx.bt.pf} · Half-Kelly ${freshCtx.bt.halfKelly}%.`);
+      ndPushChartWork('aegis', freshCtx.hardVeto ? `🛑 VETO: ${freshCtx.vetoReasons[0]}` : `✅ ${sz.contracts} lots (${freshCtx.paper.riskScale}x) · Runway ₹${freshCtx.paper.runway.toLocaleString('en-IN')}.`);
       ndPushChartWork('nexus', `[${res?.brain || 'AI'}] ${action} (${conf}%): ${note}`);
-      ndMoveToChart('nexus', 24, 18, 'Squad Active', false);
-      await ndSleep(340);
+
+      ndMoveToChart('nexus', 24, 18, 'Cycle Done · Parked', false);
+      await ndSleep(320);
       ndHideAllCursors();
       ndRenderCornerDock(true);
 
@@ -10853,13 +10916,12 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
           const exB = document.getElementById('ndExecPaperBtn');
           if (exB) exB.onclick = () => {
             exB.disabled = true;
-            ndExecutePaperTrade(ctx, action === 'BUY' ? 1 : -1, conf, note);
+            ndExecutePaperTrade(freshCtx, action === 'BUY' ? 1 : -1, conf, note);
             exB.textContent = '✓ Paper Active';
           };
         } else {
-          // Clear NO-TRADE / AVOID Box explaining why NO Long/Short box was drawn!
           vdBox.innerHTML = `<div class="nd-avoid-box">
-            <b>⏸ NO POSITION DRAWN · ${ctx.isChoppy ? 'CHOPPY MARKET — AVOID' : 'STAND DOWN (WAIT)'} (${conf}%)</b><br>
+            <b>⏸ NO POSITION DRAWN · ${freshCtx.isChoppy ? 'CHOPPY MARKET — AVOID' : 'STAND DOWN (WAIT)'} (${conf}%)</b><br>
             <span>${esc(note)}</span>
             ${devil ? `<br><span style="font-size:11px;opacity:.9">⚠️ Trap: ${esc(devil)}</span>` : ''}
             <div class="nd-watch-lv">
@@ -10870,57 +10932,68 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         }
       }
       document.getElementById('ndCwTitle').textContent = isTradeValid
-        ? `✅ ${action} Plan Plotted · ${ctx.sym}`
-        : `🛡️ No Trade Plotted (Protected) · ${ctx.sym}`;
-      document.getElementById('ndCwSub').textContent = isTradeValid
-        ? 'Right-axis vertical scaling is 1:1 synced at 60fps. Agents continue roaming the app.'
-        : 'Clean S/R structure kept on chart — zero Long/Short position drawn during chop/avoid.';
+        ? `✅ ${action} Plan Plotted · ${freshCtx.sym}`
+        : `🛡️ No Trade Plotted (Protected) · ${freshCtx.sym}`;
+      document.getElementById('ndCwSub').textContent = ND_CFG.drive
+        ? `Next real multi-tab work cycle in ${ND_CFG.cooldownSec}s · Tap "✋ Stop AI" at top anytime to take control.`
+        : 'AI paused — you have full control of the screen.';
+
+      ND.nextCycleAt = Date.now() + Math.max(15, +ND_CFG.cooldownSec || 30) * 1000;
     } catch (e) {
       ndHideAllCursors();
-      if (e && e.message !== '__STOP__') toast('info', 'AI Analysis', String(e.message || e), '', null, 5000);
+      if (e && e.message !== '__STOP__') toast('info', 'AI Cycle', String(e.message || e), '', null, 4500);
     } finally {
       ND.busy = false;
       ND.abort = false;
       ndSetHud(false);
       if (btnA) { btnA.disabled = false; btnA.textContent = '🧠 Analysis This Chart'; }
+      ndSyncDriveBtn();
       if (S.view === 'algo') ndPaintCouncilStrip();
     }
   }
 
-  /* ----- 9. CONSTANT AUTONOMOUS HEARTBEAT (TIER 1 EVERY 3.5s + TIER 2 PARALLEL LLM) ----- */
+  /* ----- 9. CONTINUOUS REAL AUTONOMOUS SCHEDULER (ZERO RANDOM ROAMING!) ----- */
+  // Checks every 1s: updates countdown on top "✋ Stop AI" button, triggers next real multi-tab cycle cleanly!
   setInterval(() => {
     if (document.hidden) return;
+    ndSyncDriveBtn();
     if (!ND.busy) ndRefreshQuantState(ND.sym);
     if (S.view === 'chart' && (ND.drawings[ndDrawKey()] || []).length) ndRenderCornerDock(true);
 
-    if (!ND_CFG.auto || ND.busy || ND.deepBusy) return;
+    if (!ND_CFG.drive || ND.busy || ND.deepBusy) return;
+
+    // Never hijack screen if user is actively typing in an input/textarea/select or editing Settings!
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
+    if (S.view === 'set') return;
+
+    // Wait until at least BTC candles are loaded
+    const btc = S.inst.get('d:BTCUSD');
+    if (!btc || !btc.b1 || btc.b1.length < 40) return;
+
     const now = Date.now();
-    // Immediate Event-Driven Wake on fresh TradeBot setup/signal
+    // Immediate wake if any market gets a fresh TradeBot setup/signal!
     for (const id of ['d:BTCUSD', 'd:ETHUSD', 'd:XAUTUSD']) {
       const it = S.inst.get(id);
       if (!it || !it.b1 || it.b1.length < 55) continue;
       const trigT = (it.pend && it.pend.t) || (it.eng && it.eng.last && it.eng.last.signal && it.eng.last.t) || 0;
       if (trigT > (ND.lastSigWake[id] || 0) && !it.active) {
         ND.lastSigWake[id] = trigT;
-        ND.lastAutoCycleAt = now;
-        ND.sym = it.def.sym;
-        ndRunSmartCouncil(it.def.sym, '');
+        ndRunRealAutonomousCycle(id, false);
         return;
       }
     }
-    // Continuous Periodic Rotation (BTC -> ETH -> Gold)
-    const waitMs = Math.max(2, +ND_CFG.intervalMin || 4) * 60000;
-    if (now - ND.lastAutoCycleAt >= waitMs) {
-      const syms = ['BTCUSD', 'ETHUSD', 'XAUTUSD'];
-      const pick = syms[ND.autoIdx % syms.length];
-      ND.autoIdx++;
-      ND.lastAutoCycleAt = now;
-      ND.sym = pick;
-      ndRunSmartCouncil(pick, '');
-    }
-  }, 3500);
 
-  /* ----- 10. CLEAN COMPACT COUNCIL TAB (NO 5 BULKY MINI-WINDOWS!) ----- */
+    if (ND.nextCycleAt === 0) {
+      ND.nextCycleAt = now + 5000; // Gentle 5s startup delay after candles load so app settles cleanly!
+      return;
+    }
+    if (now >= ND.nextCycleAt) {
+      ndRunRealAutonomousCycle(null, false);
+    }
+  }, 1000);
+
+  /* ----- 10. CLEAN COUNCIL TAB ----- */
   function ndPaintCouncilStrip() {
     const strip = document.getElementById('ndSquadStrip');
     if (!strip) return;
@@ -10967,7 +11040,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const box = document.getElementById('ndWarFeed');
     if (!box) return;
     if (!ND.feed.length) {
-      box.innerHTML = `<div class="nd-msg" style="--ac:#38e8ff"><div class="nd-mh"><b>🎯 NEXUS · APP-WIDE ROAMING COUNCIL ACTIVE</b><span class="tm">${ndNowT()}</span></div><div class="nd-mb">All 5 agents are working directly across your live TradeBot tabs (Scanner, Chart, Options, Signals, Lab &amp; News) with CHOP/ADX anti-whipsaw protection, Whale Wall obstacle detection, and BTC/ETH correlation guard.\nTap <b>⚡ Debate All 5 Now</b> or open <b>Chart → 🧠 Analysis This Chart</b>!</div></div>`;
+      box.innerHTML = `<div class="nd-msg" style="--ac:#38e8ff"><div class="nd-mh"><b>🎯 NEXUS · REAL AUTONOMOUS APP-DRIVER READY</b><span class="tm">${ndNowT()}</span></div><div class="nd-mb">Zero random roaming — every agent genuinely navigates TradeBot tabs, clicks real buttons (15m/5m, Heatmap, CVD, Options OI, News, Lab &amp; Signals), calculates real math, and enforces the strict Anti-Chop Avoid Gate.\nTap <b>✋ Stop AI</b> in the top bar anytime to take instant control of your screen!</div></div>`;
       return;
     }
     box.innerHTML = ND.feed.map(m => {
@@ -10986,7 +11059,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const provs = ndActiveProviders();
     if (!provs.length) {
       if (boxEl) boxEl.innerHTML = `<span class="nd-kt">No AI keys saved — running in Quant Intelligence mode.</span>`;
-      ndSyncHeaderPills();
+      ndSyncDriveBtn();
       return;
     }
     ND.testingAi = true;
@@ -11012,13 +11085,13 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         paint();
       }));
       const vals = Object.values(stMap), okC = vals.filter(v => v.cls === 'ok').length;
-      if (okC === vals.length) window.smartAlert('ok', `All ${okC} AI Brains Connected ✓`, 'Parallel failover active across all 5 App-Wide Agents.', { autoHideMs: 4000 });
+      if (okC === vals.length) window.smartAlert('ok', `All ${okC} AI Brains Connected ✓`, 'Parallel failover active across your autonomous agents.', { autoHideMs: 4000 });
       else if (okC > 0) window.smartAlert('warn', `${okC}/${vals.length} AI Brains Ready`, 'Failed provider auto-fails over to working brains.', { autoHideMs: 6000 });
       else window.smartAlert('err', 'All AI Key Tests Failed', 'Check your keys or internet and retry.', { openBrains: true });
     } finally {
       ND.testingAi = false;
       if (btnEl) { btnEl.disabled = false; btnEl.textContent = 'Save & Test AI Brains'; }
-      ndSyncHeaderPills();
+      ndSyncDriveBtn();
     }
   }
 
@@ -11037,11 +11110,11 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         ND_CFG.mGroq = document.getElementById('ndMGroq')?.value || 'openai/gpt-oss-120b';
         ND_CFG.kOr = (document.getElementById('ndKOr')?.value || '').trim();
         ND_CFG.mOr = (document.getElementById('ndMOr')?.value || 'openrouter/free').trim();
-        saveNdCfg(); ndSyncHeaderPills();
+        saveNdCfg(); ndSyncDriveBtn();
         ndTestAllBrains(document.getElementById('ndAiTestMsg'), b);
       };
     }
-    ndSyncHeaderPills();
+    ndSyncDriveBtn();
   };
 
   window.renderAlgo = renderAlgo = function() {
@@ -11052,7 +11125,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       <div class="panel" style="padding:13px 14px;margin-bottom:10px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
           <div>
-            <span class="label">App-Wide Autonomous AI Desk</span>
+            <span class="label">Real Autonomous App-Driving AI Desk</span>
             <div class="seg" id="ndSymSeg" style="margin-top:4px">
               <button data-s="BTCUSD" class="${ND.sym === 'BTCUSD' ? 'on' : ''}">₿ BTC</button>
               <button data-s="ETHUSD" class="${ND.sym === 'ETHUSD' ? 'on' : ''}">Ξ ETH</button>
@@ -11060,10 +11133,9 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
             </div>
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
-            <button type="button" class="btn pri" id="ndDeepAll">⚡ Debate All 5 Now</button>
-            <button type="button" class="btn" id="ndLaunchFull">🧠 Analysis Chart</button>
-            <button type="button" class="btn" id="ndToggleRoam">${ND_CFG.roam ? '🖱️ Roaming: ON' : '🖱️ Roaming: OFF'}</button>
-            <button type="button" class="btn" id="ndToggleAuto">${ND_CFG.auto ? '🤖 Auto AI: ON' : '⏸ Auto AI: OFF'}</button>
+            <button type="button" class="btn pri" id="ndLaunchFull">🚀 Run Full Multi-Tab Cycle</button>
+            <button type="button" class="btn" id="ndDeepAll">⚡ Debate Now</button>
+            <button type="button" class="btn ${ND_CFG.drive ? 'danger' : 'pri'}" id="ndToggleDrive">${ND_CFG.drive ? '✋ Stop AI Autopilot' : '🤖 Let AI Drive'}</button>
           </div>
         </div>
         <div class="nd-squad" id="ndSquadStrip"></div>
@@ -11084,17 +11156,18 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       </div>
 
       <div class="panel set" style="margin-bottom:10px">
-        <div class="api-hdr"><h3>⚙ Autonomous Schedule &amp; Strict Quality Gates</h3><span class="api-st ${ND_CFG.auto?'ok':'off'}">${ND_CFG.auto?'WORKING 24/7':'PAUSED'}</span></div>
+        <div class="api-hdr"><h3>⚙ Autonomous Driving Schedule &amp; Quality Gates</h3><span class="api-st ${ND_CFG.drive?'ok':'off'}">${ND_CFG.drive?'AUTOPILOT ON':'USER CONTROL'}</span></div>
         <div class="dapi-grid">
-          <label class="field"><span class="label">Deep AI Council Cycle</span><select id="ndIntSel">
-            <option value="2" ${ND_CFG.intervalMin==2?'selected':''}>Every 2 min (Fast)</option>
-            <option value="4" ${ND_CFG.intervalMin==4?'selected':''}>Every 4 min (Recommended)</option>
-            <option value="6" ${ND_CFG.intervalMin==6?'selected':''}>Every 6 min (Balanced)</option>
-            <option value="10" ${ND_CFG.intervalMin==10?'selected':''}>Every 10 min (Quota Saver)</option>
+          <label class="field"><span class="label">Rest Between Full Multi-Tab Cycles</span><select id="ndCoolSel">
+            <option value="20" ${ND_CFG.cooldownSec==20?'selected':''}>20 sec (Continuous Non-Stop)</option>
+            <option value="30" ${ND_CFG.cooldownSec==30?'selected':''}>30 sec (Recommended)</option>
+            <option value="60" ${ND_CFG.cooldownSec==60?'selected':''}>60 sec (Balanced)</option>
+            <option value="120" ${ND_CFG.cooldownSec==120?'selected':''}>2 min (Free Quota Saver)</option>
           </select></label>
           <label class="field"><span class="label">Min AI Confidence to Draw/Trade (%)</span><input type="number" id="ndConfInp" min="55" max="95" step="5" value="${ND_CFG.minConf||72}"></label>
         </div>
-        <p class="note"><b>Ironclad Avoid Gate:</b> Agents roam directly across Scanner, Chart, Options, Signals, Lab &amp; News. They NEVER draw a Long/Short box or open a paper trade when CHOP ≥ 61.8, ADX &lt; 18, Whale Wall blocks T1, or AEGIS vetoes.</p>
+        <div class="tg" style="margin-top:6px"><span>Auto-Open Pure Paper Trades when Consensus Passes</span><label class="switch"><input type="checkbox" id="ndAutoTr" ${ND_CFG.autoTrade!==false?'checked':''}><span></span></label></div>
+        <p class="note"><b>Real Work Only:</b> Agents tap Scan → 15m/5m Chart → Heatmap → CVD → Options OI → News → Lab → Signals Risk Audit → Council → Chart. Tap <b>✋ Stop AI</b> in the top bar anytime to take immediate control.</p>
       </div>
 
       <div class="panel set">
@@ -11120,16 +11193,12 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       renderAlgo();
     };
     document.getElementById('ndDeepAll').onclick = () => ndRunSmartCouncil(ND.sym, '');
-    document.getElementById('ndLaunchFull').onclick = () => ndRunFullChartAnalysis('d:' + ND.sym);
-    document.getElementById('ndToggleRoam').onclick = () => {
-      ND_CFG.roam = !ND_CFG.roam; saveNdCfg();
-      if (!ND_CFG.roam) { ndHideAllCursors(); activeRoamAgents = []; }
-      renderAlgo();
-    };
-    document.getElementById('ndToggleAuto').onclick = () => { ND_CFG.auto = !ND_CFG.auto; saveNdCfg(); ndSyncHeaderPills(); renderAlgo(); };
+    document.getElementById('ndLaunchFull').onclick = () => ndRunRealAutonomousCycle('d:' + ND.sym, false);
+    document.getElementById('ndToggleDrive').onclick = () => { window.ndToggleDrive(); renderAlgo(); };
     document.getElementById('ndClrFeed').onclick = () => { ND.feed = []; saveNdFeed(); ndPaintWarFeed(); };
-    document.getElementById('ndIntSel').onchange = e => { ND_CFG.intervalMin = +e.target.value || 4; saveNdCfg(); };
+    document.getElementById('ndCoolSel').onchange = e => { ND_CFG.cooldownSec = +e.target.value || 30; saveNdCfg(); };
     document.getElementById('ndConfInp').onchange = e => { ND_CFG.minConf = Math.max(55, Math.min(95, +e.target.value || 72)); saveNdCfg(); };
+    document.getElementById('ndAutoTr').onchange = e => { ND_CFG.autoTrade = e.target.checked; saveNdCfg(); };
     document.getElementById('ndOpenBrainsSet').onclick = () => { show('set'); setTimeout(() => { const c = document.getElementById('ndBrainsCard'); c && c.scrollIntoView({ behavior: 'smooth' }); }, 200); };
     document.getElementById('ndA_Save').onclick = () => {
       ND_CFG.kGemini = document.getElementById('ndA_G').value.trim();
@@ -11152,8 +11221,10 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   };
 
   setTimeout(() => {
+    const topDrv = document.getElementById('ndDriveTopBtn');
+    if (topDrv) topDrv.onclick = () => window.ndToggleDrive();
     const ba = document.getElementById('ndAnalyzeChart');
-    if (ba) ba.onclick = () => ndRunFullChartAnalysis(S.chart.id);
+    if (ba) ba.onclick = () => ndRunRealAutonomousCycle(S.chart.id, true);
     const bc = document.getElementById('ndClearAi');
     if (bc) bc.onclick = () => {
       ND.drawings[ndDrawKey()] = [];
@@ -11163,12 +11234,12 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       ndHideAllCursors();
       const l = document.getElementById('ndCwList'); if (l) l.innerHTML = '';
       const v = document.getElementById('ndCwVerdict'); if (v) v.hidden = true;
-      const t = document.getElementById('ndCwTitle'); if (t) t.textContent = '🤖 5 AI Agents Roaming Live';
+      const t = document.getElementById('ndCwTitle'); if (t) t.textContent = '🤖 5 AI Agents Ready';
     };
     const bs = document.getElementById('ndStopMission');
-    if (bs) bs.onclick = () => { ND.abort = true; };
+    if (bs) bs.onclick = () => ndStopAndTakeControl(true);
     window.ndSyncBrainInputs();
-    ndSyncHeaderPills();
+    ndSyncDriveBtn();
     setTimeout(() => ndRefreshQuantState(ND.sym), 2000);
   }, 500);
 
@@ -11546,7 +11617,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
 })();
 
 </script>
-<script type="module" src="auth.js?v=jarvis-19"></script>
+<script type="module" src="auth.js?v=jarvis-20"></script>
 <div id="ndCursors"></div>
 <div id="lgBloomHost" aria-hidden="true"></div>
 </body>
