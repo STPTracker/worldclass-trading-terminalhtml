@@ -2769,7 +2769,7 @@ body{
 <header class="top">
   <div class="brand">
     <span class="coin" id="botLogo" aria-hidden="true"><img src="logo-head.webp" alt="" width="40" height="40"></span>
-    <div style="min-width:0;overflow:hidden"><div class="logo" style="display:flex;align-items:center;gap:5px">TradeBot <span class="ver">v21</span></div><div class="greet"><span id="greet">Hello</span></div></div>
+    <div style="min-width:0;overflow:hidden"><div class="logo" style="display:flex;align-items:center;gap:5px">TradeBot <span class="ver">v23</span></div><div class="greet"><span id="greet">Hello</span></div></div>
   </div>
   <div class="hbtns">
     <button class="iconbtn nd-drive-btn" id="ndDriveTopBtn" aria-label="Stop or start autonomous AI agents" title="Stop AI agents to take control of screen / Let AI drive">🤖<span>AI</span></button>
@@ -2944,7 +2944,7 @@ body{
     </section>
 
     <section class="view" id="v-set" hidden>
-      <div class="h2"><h2>Settings</h2><span class="sub">TradeBot v21 · Zero-Mock 5-Agent Council + Telemetry · Pure Delta Edition (BTC · ETH · Gold)</span></div>
+      <div class="h2"><h2>Settings</h2><span class="sub">TradeBot v23 · Smart Quota Failover + Live Cursors · Pure Delta Edition (BTC · ETH · Gold)</span></div>
       <div class="sets">
         <div id="admBox"></div>
         <div id="memBox"></div>
@@ -2961,6 +2961,7 @@ body{
           <label class="field"><span class="label">Gemini Free Model</span><select id="ndMGemini">
             <option value="gemini-3.8-flash">gemini-3.8-flash (Flagship Free)</option>
             <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast · High Quota)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Separate Free Bucket)</option>
             <option value="gemini-3.6-flash">gemini-3.6-flash</option>
           </select></label>
           <label class="field"><span class="label">Groq API Key (console.groq.com)</span><input type="password" id="ndKGroq" placeholder="gsk_…" autocomplete="off" spellcheck="false"></label>
@@ -9538,18 +9539,22 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       <p class="note">100% Free Public Delta Exchange Options OI (Zero API Key). R = Call OI Resistance Wall · S = Put OI Support Wall.</p>`;
   };
 
-  /* ---------- C. TRADEBOT v21 · ZERO-MOCK 5-AGENT PIPELINE + LLM_ROUTER + BACKEND WS + DIRECT Q&A ---------- */
+  /* ---------- C. TRADEBOT v22 · ZERO-MOCK 5-AGENT PIPELINE + GROQ JSON FIX + LIVE VISUAL AGENT CURSORS ---------- */
   const ND_CFG = Object.assign({
-    backendUrl: '',      // Optional FastAPI backend URL (keeps API keys 100% off the browser!)
+    backendUrl: '',
     kGemini: '', mGemini: 'gemini-3.5-flash-lite',
     kGroq: '', mGroq: 'openai/gpt-oss-120b',
     kOr: '', mOr: 'openrouter/free',
-    killSwitch: false,   // Hard deterministic kill switch (Agent 5 cannot override!)
-    autoGate: true,      // 0-token Market Trigger Gate (only calls LLMs on real triggers!)
+    killSwitch: false,
+    autoGate: true,
+    showCursors: true,   // Live named agent cursors visibly performing REAL work (zero fake logs!)
+    multiTabVisual: true,// Agents visibly hop Chart -> News -> Signals -> Chart during real pipeline
     minConf: 70
   }, store.get('pt.ndcfg', {}));
   delete CFG.deltaKey; delete CFG.deltaSecret; delete CFG.deltaProxy; delete CFG.deltaEnv;
   if (/gemini-2\./i.test(ND_CFG.mGemini || '')) ND_CFG.mGemini = 'gemini-3.5-flash-lite';
+  if (ND_CFG.showCursors === undefined) ND_CFG.showCursors = true;
+  if (ND_CFG.multiTabVisual === undefined) ND_CFG.multiTabVisual = true;
   const saveNdCfg = () => store.set('pt.ndcfg', ND_CFG);
 
   const DAILY_LIMITS = { groq: 100, gemini: 250, openrouter: 50 };
@@ -9576,7 +9581,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   const ND = {
     sym: 'BTCUSD',
     busy: false,
-    abort: false,
+    abortVisual: false,
     testingAi: false,
     ws: null,
     wsLive: false,
@@ -9605,13 +9610,13 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   };
 
   const ND_AGENTS = {
-    a1:   { name: 'AGENT 1 · TECH',  role: 'Groq → Gemini · Chart/SMC', color: '#38e8ff', icon: '📊' },
-    a2:   { name: 'AGENT 2 · MACRO', role: 'Gemini → Groq · News/Sent', color: '#ffd166', icon: '📰' },
-    a3:   { name: 'AGENT 3 · BEAR',  role: 'OpenRouter · Devil’s Adv',  color: '#9f7fff', icon: '🐻' },
-    a4:   { name: 'AGENT 4 · CIO',   role: 'Gemini → Groq · Strategist',color: '#00e89d', icon: '🎯' },
-    a5:   { name: 'AGENT 5 · RISK',  role: '100% Code · Zero LLM',      color: '#ff3b6b', icon: '🛡️' },
-    desk: { name: 'TRADEBOT DESK',   role: 'Live Account & Market Q&A', color: '#38e8ff', icon: '⚡' },
-    user: { name: 'SHXU',            role: 'Desk Head',                 color: '#ffffff', icon: '👤' }
+    a1:   { name: 'AGENT 1 · TECH',  short: 'A1 TECH',  role: 'Groq → Gemini · Chart/SMC', color: '#38e8ff', icon: '📊' },
+    a2:   { name: 'AGENT 2 · MACRO', short: 'A2 MACRO', role: 'Gemini → Groq · News/Sent', color: '#ffd166', icon: '📰' },
+    a3:   { name: 'AGENT 3 · BEAR',  short: 'A3 BEAR',  role: 'OpenRouter · Devil’s Adv',  color: '#9f7fff', icon: '🐻' },
+    a4:   { name: 'AGENT 4 · CIO',   short: 'A4 CIO',   role: 'Gemini → Groq · Strategist',color: '#00e89d', icon: '🎯' },
+    a5:   { name: 'AGENT 5 · RISK',  short: 'A5 RISK',  role: '100% Code · Zero LLM',      color: '#ff3b6b', icon: '🛡️' },
+    desk: { name: 'TRADEBOT DESK',   short: 'DESK',     role: 'Live Account & Market Q&A', color: '#38e8ff', icon: '⚡' },
+    user: { name: 'SHXU',            short: 'SHXU',     role: 'Desk Head',                 color: '#ffffff', icon: '👤' }
   };
   const ndSleep = ms => new Promise(r => setTimeout(r, ms));
   const ndShortP = p => !(p > 0) ? '—' : '$' + (p >= 1000 ? Math.round(p).toLocaleString('en-US') : p.toFixed(2));
@@ -9677,8 +9682,8 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         try {
           const r = await fetch('https://ntfy.sh/' + encodeURIComponent(raw), {
             method: 'POST',
-            headers: { 'Title': 'TradeBot v21 Connected', 'Priority': '4', 'Tags': 'white_check_mark,brain' },
-            body: 'Real 5-Agent Paper Execution alerts active!'
+            headers: { 'Title': 'TradeBot v22 Connected', 'Priority': '4', 'Tags': 'white_check_mark,brain' },
+            body: 'Real 5-Agent Paper Execution + Live Visual Cursors active!'
           });
           if (!r.ok) throw new Error('HTTP ' + r.status);
           if (msg) { msg.className = 'msg ok'; msg.textContent = 'Test push sent ✓'; }
@@ -9691,9 +9696,130 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   setTimeout(wireNtfy, 600);
 
   /* ============================================================================
-     2. CENTRAL MULTI-PROVIDER LLM ROUTER (429 BACKOFF + STRICT JSON + ZERO MOCKS)
+     2. LIVE NAMED AGENT CURSORS + MISSION HUD + CORNER DOCK (SYNCED TO REAL WORK!)
      ============================================================================ */
-  async function ndFetchTimed(url, opts = {}, ms = 14000) {
+  const ND_CURS = {};
+  function ndEnsureCursor(agId) {
+    if (ND_CURS[agId] && ND_CURS[agId].isConnected) return ND_CURS[agId];
+    const host = document.getElementById('ndCursors');
+    if (!host) return null;
+    const a = ND_AGENTS[agId] || ND_AGENTS.a1;
+    const el = document.createElement('div');
+    el.className = 'nd-cur';
+    el.style.setProperty('--ac', a.color);
+    el.innerHTML = `<svg class="nd-cur-ptr" viewBox="0 0 24 24" fill="${a.color}" stroke="#090c14" stroke-width="1.8"><path d="M4 2.5L20 11.2L12.6 13.4L9.2 20.5L4 2.5Z"/></svg><div class="nd-cur-tag"><b>${a.icon} ${a.short}</b><span></span></div>`;
+    host.appendChild(el);
+    ND_CURS[agId] = el;
+    return el;
+  }
+
+  function ndMoveCursor(agId, vx, vy, label, ripple = false) {
+    if (!ND_CFG.showCursors || ND.abortVisual) return;
+    const el = ndEnsureCursor(agId);
+    if (!el) return;
+    const W = window.innerWidth || 380, H = window.innerHeight || 720;
+    const cx = Math.max(10, Math.min(W - 22, vx));
+    const cy = Math.max(18, Math.min(H - 22, vy));
+    el.classList.toggle('flip-l', cx > W * 0.54);
+    el.classList.toggle('flip-u', cy > H - 125);
+    el.querySelector('span').textContent = label || '';
+    el.style.transform = `translate3d(${Math.round(cx)}px, ${Math.round(cy)}px, 0)`;
+    el.classList.add('show');
+    if (ripple) {
+      el.classList.add('click');
+      setTimeout(() => el.classList.remove('click'), 180);
+      const rip = document.createElement('div');
+      rip.className = 'nd-cur-rip';
+      rip.style.setProperty('--ac', (ND_AGENTS[agId] || ND_AGENTS.a1).color);
+      rip.style.left = Math.round(cx) + 'px';
+      rip.style.top = Math.round(cy) + 'px';
+      document.getElementById('ndCursors').appendChild(rip);
+      setTimeout(() => rip.remove(), 600);
+    }
+  }
+
+  function ndMoveToChart(agId, cx, cy, label, ripple = true) {
+    if (!ND_CFG.showCursors || ND.abortVisual) return;
+    const w = document.getElementById('ndChartWrap');
+    if (!w) return;
+    const r = w.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    ndMoveCursor(agId, r.left + cx, r.top + cy, label, ripple);
+  }
+
+  function ndHideCursor(agId) { if (ND_CURS[agId]) ND_CURS[agId].classList.remove('show'); }
+  function ndHideAllCursors() { Object.values(ND_CURS).forEach(el => el && el.classList.remove('show')); }
+  function ndHighlight(el, col, ms = 900) {
+    if (!el || !ND_CFG.showCursors || ND.abortVisual) return;
+    el.style.setProperty('--hl', col);
+    el.style.setProperty('--rh', col);
+    el.classList.add('nd-roam-hit');
+    setTimeout(() => el.classList.remove('nd-roam-hit'), ms);
+  }
+
+  async function ndAgentTap(agId, elOrSel, label, doClick = true, settleMs = 360) {
+    if (!ND_CFG.showCursors || ND.abortVisual) return false;
+    const el = typeof elOrSel === 'string' ? document.querySelector(elOrSel) : elOrSel;
+    if (!el) return false;
+    const inFixed = !!(el.closest && el.closest('#lgDock, header.top, #ndMissionHud'));
+    if (!inFixed && el.scrollIntoView) {
+      const r0 = el.getBoundingClientRect();
+      if (r0.top < 84 || r0.bottom > window.innerHeight - 105) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        await ndSleep(260);
+      }
+    }
+    if (ND.abortVisual) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height) {
+      ndMoveCursor(agId, r.left + r.width / 2, r.top + r.height / 2, label, false);
+      await ndSleep(360);
+      if (ND.abortVisual) return false;
+      ndMoveCursor(agId, r.left + r.width / 2, r.top + r.height / 2, label, true);
+      el.style.setProperty('--ac', (ND_AGENTS[agId] || ND_AGENTS.a1).color);
+      el.classList.add('nd-ai-tap');
+      setTimeout(() => el.classList.remove('nd-ai-tap'), 240);
+    }
+    if (doClick) { try { el.click(); } catch (e) {} }
+    if (settleMs > 0 && !ND.abortVisual) await ndSleep(settleMs);
+    return true;
+  }
+
+  function ndSetHud(showFlag, stepIdx = 0, htmlTxt = '') {
+    const h = document.getElementById('ndMissionHud');
+    if (!h) return;
+    if (!showFlag) { h.hidden = true; return; }
+    h.hidden = false;
+    document.getElementById('ndMhText').innerHTML = htmlTxt;
+    document.getElementById('ndMhSteps').querySelectorAll('.nd-mh-s').forEach((d, idx) => {
+      d.className = 'nd-mh-s' + (idx < stepIdx ? ' done' : idx === stepIdx ? ' now' : '');
+    });
+  }
+
+  function ndRenderCornerDock(showFlag = true) {
+    const dock = document.getElementById('ndCornerDock');
+    if (!dock) return;
+    if (!showFlag) { dock.hidden = true; return; }
+    const ids = ['a1', 'a2', 'a3', 'a4', 'a5'];
+    const a5 = ND.ag.a5.json, a4 = ND.ag.a4.json;
+    const lbl = a5 && a5.approved && a4 ? `${a4.action} ${a5.lots}L` : (a4 ? `${a4.action} · BLOCKED` : '5 AGENTS READY');
+    dock.innerHTML = ids.map(id => {
+      const a = ND_AGENTS[id], w = ND.ag[id];
+      const col = w.cls === 'bull' ? '#00e89d' : (w.cls === 'bear' || w.cls === 'veto') ? '#ff3b6b' : '#ffd166';
+      return `<span class="nd-dbot" style="--ac:${a.color};--st:${col}" title="${a.name}: ${esc(w.status)} (${w.ms}ms)">${a.icon}<i></i></span>`;
+    }).join('') + `<span class="nd-dlbl">${esc(lbl)}</span>`;
+    dock.hidden = false;
+    dock.onclick = () => show('algo');
+  }
+
+  /* ============================================================================
+     3. CENTRAL MULTI-PROVIDER LLM ROUTER — GROQ JSON-MODE BUG FIXED 100%!
+        - Reasoning-safe max_tokens (1200) + reasoning_effort:'low' for gpt-oss
+        - Automatic recovery from Groq HTTP 400 `json_validate_failed` /
+          `failed_generation` (retries cleanly without strict json_object grammar!)
+        - Strict <1,500 token prompt budget + 429 exponential backoff + 1 JSON repair retry
+     ============================================================================ */
+  async function ndFetchTimed(url, opts = {}, ms = 16000) {
     const ctrl = new AbortController();
     const tid = setTimeout(() => ctrl.abort(), ms);
     try { return await fetch(url, { ...opts, signal: ctrl.signal }); }
@@ -9712,7 +9838,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   }
 
   function ndStripThinking(raw) {
-    let s = String(raw || '').replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+    let s = String(raw || '').replace(/<think>[\s\S]*?<\/think>/gi, '').replace(/```json\s*/gi, '').replace(/```/g, '').trim();
     if (/^(We need to|Let'?s parse|Let me analyze|Okay, let'?s)/i.test(s)) {
       const m = s.match(/\{[\s\S]*\}/);
       if (m) return m[0];
@@ -9728,7 +9854,26 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   }
 
   const ndLLMRouter = {
-    trimPrompt(str, maxChars = 4800) {
+    cooldownUntil: store.get('pt.ndcd', {}),
+    isCooling(prov, model) {
+      const k = prov + ':' + model;
+      const until = Number(this.cooldownUntil[k] || 0);
+      if (until > Date.now()) return until;
+      if (until) { delete this.cooldownUntil[k]; store.set('pt.ndcd', this.cooldownUntil); }
+      return 0;
+    },
+    markCooldown(prov, model, errMsg, status) {
+      const k = prov + ':' + model;
+      const isDaily = /per\s*day|daily|quota|resource_exhausted|limit:\s*0|exceeded/i.test(String(errMsg || ''));
+      const durMs = isDaily ? (30 * 60 * 1000) : (status === 429 ? 65 * 1000 : 25 * 1000);
+      this.cooldownUntil[k] = Date.now() + durMs;
+      store.set('pt.ndcd', this.cooldownUntil);
+    },
+    clearCooldowns() {
+      this.cooldownUntil = {};
+      store.set('pt.ndcd', {});
+    },
+    trimPrompt(str, maxChars = 4400) {
       return str.length <= maxChars ? str : (str.slice(0, maxChars) + '\n...[trimmed]');
     },
     hasKey(prov) {
@@ -9741,7 +9886,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       const uTxt = this.trimPrompt(userPrompt);
       if (prov === 'gemini') {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(ND_CFG.kGemini.trim())}`;
-        const genCfg = { temperature: 0.2, maxOutputTokens: 650 };
+        const genCfg = { temperature: 0.2, maxOutputTokens: 700 };
         if (jsonMode) genCfg.responseMimeType = 'application/json';
         const r = await ndFetchTimed(url, {
           method: 'POST',
@@ -9764,103 +9909,147 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         const pt = +(um.promptTokenCount || 0), ct = +(um.candidatesTokenCount || 0), tt = +(um.totalTokenCount || (pt + ct));
         return { text: txt, model, pt, ct, tt };
       }
+
       if (prov === 'groq') {
-        const body = {
-          model, temperature: 0.2, max_tokens: 650,
-          messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: uTxt }]
+        const isReasoning = /gpt-oss|qwen/i.test(model);
+        const sendGroq = async (useJsonFmt) => {
+          const body = {
+            model,
+            temperature: 0.2,
+            max_tokens: isReasoning ? 1200 : 700,
+            messages: [
+              { role: 'system', content: sysPrompt + (jsonMode ? ' Output ONLY a single valid JSON object with no markdown fences and no extra text.' : '') },
+              { role: 'user', content: uTxt }
+            ]
+          };
+          if (/gpt-oss/i.test(model)) body.reasoning_effort = 'low';
+          // Avoid Groq HTTP 400 json_validate_failed on reasoning models when retrying in plain mode
+          if (useJsonFmt && jsonMode && !isReasoning) body.response_format = { type: 'json_object' };
+          const r = await ndFetchTimed('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + ND_CFG.kGroq.trim() },
+            body: JSON.stringify(body)
+          });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            const msg = (j.error && j.error.message) || `Groq HTTP ${r.status}`;
+            const fg = j.error && j.error.failed_generation;
+            if (fg && /\{[\s\S]*\}/.test(fg)) {
+              // Recover valid JSON if Groq returned it inside failed_generation!
+              return { text: fg, model, pt: 0, ct: 0, tt: 0 };
+            }
+            const err = new Error(msg);
+            err.status = r.status;
+            err.code = j.error && j.error.code;
+            throw err;
+          }
+          const msgObj = j?.choices?.[0]?.message || {};
+          const txt = (msgObj.content || msgObj.reasoning || '').trim();
+          if (!txt) throw new Error('Groq returned empty content');
+          const u = j.usage || {};
+          const pt = +(u.prompt_tokens || 0), ct = +(u.completion_tokens || 0), tt = +(u.total_tokens || (pt + ct));
+          return { text: txt, model: j.model || model, pt, ct, tt };
         };
-        if (jsonMode) body.response_format = { type: 'json_object' };
-        const r = await ndFetchTimed('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + ND_CFG.kGroq.trim() },
-          body: JSON.stringify(body)
-        });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) {
-          const err = new Error((j.error && j.error.message) || `Groq HTTP ${r.status}`);
-          err.status = r.status; throw err;
+        try {
+          return await sendGroq(true);
+        } catch (e) {
+          if (e.status === 400 && /json|reasoning_effort/i.test(e.message)) {
+            return await sendGroq(false);
+          }
+          throw e;
         }
-        const msg = j?.choices?.[0]?.message || {};
-        const txt = (msg.content || '').trim();
-        if (!txt) throw new Error('Groq returned empty content');
-        const u = j.usage || {};
-        const pt = +(u.prompt_tokens || 0), ct = +(u.completion_tokens || 0), tt = +(u.total_tokens || (pt + ct));
-        return { text: txt, model: j.model || model, pt, ct, tt };
       }
+
       if (prov === 'openrouter') {
-        const body = {
-          model, temperature: 0.2, max_tokens: 800, reasoning: { effort: 'low' },
-          messages: [{ role: 'system', content: sysPrompt }, { role: 'user', content: uTxt }]
+        const sendOr = async (useJsonFmt) => {
+          const body = {
+            model, temperature: 0.2, max_tokens: 950, reasoning: { effort: 'low' },
+            messages: [
+              { role: 'system', content: sysPrompt + (jsonMode ? ' Output ONLY a single raw JSON object with no markdown.' : '') },
+              { role: 'user', content: uTxt }
+            ]
+          };
+          if (useJsonFmt && jsonMode) body.response_format = { type: 'json_object' };
+          const r = await ndFetchTimed('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + ND_CFG.kOr.trim(),
+              'HTTP-Referer': location.href,
+              'X-Title': 'TradeBot v22'
+            },
+            body: JSON.stringify(body)
+          });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok) {
+            const err = new Error((j.error && j.error.message) || `OpenRouter HTTP ${r.status}`);
+            err.status = r.status; throw err;
+          }
+          const msgObj = j?.choices?.[0]?.message || {};
+          const txt = (msgObj.content || '').trim();
+          if (!txt) throw new Error('OpenRouter returned empty content');
+          const u = j.usage || {};
+          const pt = +(u.prompt_tokens || 0), ct = +(u.completion_tokens || 0), tt = +(u.total_tokens || (pt + ct));
+          return { text: txt, model: j.model || model, pt, ct, tt };
         };
-        if (jsonMode) body.response_format = { type: 'json_object' };
-        const r = await ndFetchTimed('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + ND_CFG.kOr.trim(),
-            'HTTP-Referer': location.href,
-            'X-Title': 'TradeBot v21'
-          },
-          body: JSON.stringify(body)
-        });
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok) {
-          const err = new Error((j.error && j.error.message) || `OpenRouter HTTP ${r.status}`);
-          err.status = r.status; throw err;
+        try {
+          return await sendOr(true);
+        } catch (e) {
+          if (e.status === 400 && /response_format|json/i.test(e.message)) return await sendOr(false);
+          throw e;
         }
-        const msg = j?.choices?.[0]?.message || {};
-        const txt = (msg.content || '').trim();
-        if (!txt) throw new Error('OpenRouter returned empty content');
-        const u = j.usage || {};
-        const pt = +(u.prompt_tokens || 0), ct = +(u.completion_tokens || 0), tt = +(u.total_tokens || (pt + ct));
-        return { text: txt, model: j.model || model, pt, ct, tt };
       }
       throw new Error('Unknown provider: ' + prov);
     },
     async callStructured(routes, validateFn, schemaHint, sysPrompt, userPrompt) {
       let lastErr = 'No API keys configured (add Groq / Gemini / OpenRouter keys or connect FastAPI Backend)';
       let attempts = 0;
-      for (let i = 0; i < routes.length; i++) {
-        const [prov, model] = routes[i];
-        if (!this.hasKey(prov)) continue;
-        for (let bTry = 0; bTry < 2; bTry++) {
-          attempts++;
-          const t0 = performance.now();
+      const ordered = [];
+      for (const rt of routes) {
+        if (!this.hasKey(rt[0])) continue;
+        if (!this.isCooling(rt[0], rt[1])) ordered.push(rt);
+      }
+      // If every single route is on cooldown, still try non-quota routes once as last resort
+      if (!ordered.length) {
+        for (const rt of routes) if (this.hasKey(rt[0])) ordered.push(rt);
+      }
+      for (let i = 0; i < ordered.length; i++) {
+        const [prov, model] = ordered[i];
+        attempts++;
+        const t0 = performance.now();
+        try {
+          const res = await this.callOnce(prov, model, sysPrompt, userPrompt, true);
+          bumpQuota(prov, res.tt);
           try {
-            const res = await this.callOnce(prov, model, sysPrompt, userPrompt, true);
-            bumpQuota(prov, res.tt);
-            try {
-              const obj = validateFn(ndExtractJsonStrict(res.text));
-              return {
-                data: obj,
-                meta: {
-                  provider: prov, model: res.model, latency_ms: Math.round(performance.now() - t0),
-                  prompt_tokens: res.pt, completion_tokens: res.ct, total_tokens: res.tt,
-                  attempts, fallback_used: i > 0
-                }
-              };
-            } catch (parseErr) {
-              attempts++;
-              const repairPrompt = `Previous output failed JSON validation (${parseErr.message}). Return ONLY valid JSON matching: ${schemaHint}\nData:\n${userPrompt.slice(0, 2200)}`;
-              const res2 = await this.callOnce(prov, model, sysPrompt, repairPrompt, true);
-              bumpQuota(prov, res2.tt);
-              const obj2 = validateFn(ndExtractJsonStrict(res2.text));
-              return {
-                data: obj2,
-                meta: {
-                  provider: prov, model: res2.model, latency_ms: Math.round(performance.now() - t0),
-                  prompt_tokens: res.pt + res2.pt, completion_tokens: res.ct + res2.ct, total_tokens: res.tt + res2.tt,
-                  attempts, fallback_used: i > 0
-                }
-              };
-            }
-          } catch (e) {
-            lastErr = `${prov}/${model}: ${e.message}`;
-            if (e.status === 429 && bTry === 0) {
-              await ndSleep(1400);
-              continue;
-            }
-            break;
+            const obj = validateFn(ndExtractJsonStrict(res.text));
+            return {
+              data: obj,
+              meta: {
+                provider: prov, model: res.model, latency_ms: Math.round(performance.now() - t0),
+                prompt_tokens: res.pt, completion_tokens: res.ct, total_tokens: res.tt,
+                attempts, fallback_used: i > 0
+              }
+            };
+          } catch (parseErr) {
+            attempts++;
+            const repairPrompt = `Previous output failed JSON validation (${parseErr.message}). Return ONLY valid JSON matching: ${schemaHint}\nData:\n${userPrompt.slice(0, 2000)}`;
+            const res2 = await this.callOnce(prov, model, sysPrompt, repairPrompt, true);
+            bumpQuota(prov, res2.tt);
+            const obj2 = validateFn(ndExtractJsonStrict(res2.text));
+            return {
+              data: obj2,
+              meta: {
+                provider: prov, model: res2.model, latency_ms: Math.round(performance.now() - t0),
+                prompt_tokens: res.pt + res2.pt, completion_tokens: res.ct + res2.ct, total_tokens: res.tt + res2.tt,
+                attempts, fallback_used: i > 0
+              }
+            };
+          }
+        } catch (e) {
+          lastErr = `${prov}/${model}: ${e.message}`;
+          if (e.status === 429 || e.status === 503 || /quota|resource_exhausted|rate limit|high demand|exceeded/i.test(e.message)) {
+            // Immediately put exhausted bucket on cooldown & jump straight to next free model/provider!
+            this.markCooldown(prov, model, e.message, e.status || 429);
           }
         }
       }
@@ -9868,9 +10057,10 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     },
     async callText(routes, sysPrompt, userPrompt) {
       let lastErr = 'No AI keys configured';
-      for (let i = 0; i < routes.length; i++) {
-        const [prov, model] = routes[i];
-        if (!this.hasKey(prov)) continue;
+      const ordered = routes.filter(rt => this.hasKey(rt[0]) && !this.isCooling(rt[0], rt[1]));
+      const list = ordered.length ? ordered : routes.filter(rt => this.hasKey(rt[0]));
+      for (let i = 0; i < list.length; i++) {
+        const [prov, model] = list[i];
         const t0 = performance.now();
         try {
           const res = await this.callOnce(prov, model, sysPrompt, userPrompt, false);
@@ -9881,13 +10071,16 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
           };
         } catch (e) {
           lastErr = `${prov}/${model}: ${e.message}`;
+          if (e.status === 429 || e.status === 503 || /quota|resource_exhausted|rate limit|exceeded/i.test(e.message)) {
+            this.markCooldown(prov, model, e.message, e.status || 429);
+          }
         }
       }
       throw new Error(lastErr);
     }
   };
 
-  /* ----- 3. REAL ACCOUNT SNAPSHOT & 0-TOKEN MARKET TRIGGER GATE ----- */
+  /* ----- 4. REAL ACCOUNT SNAPSHOT & 0-TOKEN MARKET TRIGGER GATE (<1200 TOKENS) ----- */
   function ndGetRealAccountSummary() {
     const P = PP(), today = todayKey();
     const led = paperArchive().filter(r => r.t >= (P.since || 0));
@@ -9910,18 +10103,10 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       if (m && m.price > 0) livePrices[m.def.sym] = m.price;
     }
     return {
-      start_capital_inr: P.cap,
-      equity_inr: Math.round(equity),
-      realized_total_inr: Math.round(realizedTotal),
-      today_pnl_inr: Math.round(todayPnl),
-      today_closed_count: todayRows.length,
-      open_mtm_inr: Math.round(openMtm),
-      daily_drawdown_pct: dailyDdPct,
-      total_closed: led.length,
-      win_rate_pct: led.length ? Math.round(wins / led.length * 100) : 0,
-      open_trades: openTrades,
-      live_prices: livePrices,
-      kill_switch: !!ND_CFG.killSwitch
+      start_capital_inr: P.cap, equity_inr: Math.round(equity), realized_total_inr: Math.round(realizedTotal),
+      today_pnl_inr: Math.round(todayPnl), today_closed_count: todayRows.length, open_mtm_inr: Math.round(openMtm),
+      daily_drawdown_pct: dailyDdPct, total_closed: led.length, win_rate_pct: led.length ? Math.round(wins / led.length * 100) : 0,
+      open_trades: openTrades, live_prices: livePrices, kill_switch: !!ND_CFG.killSwitch
     };
   }
 
@@ -9943,6 +10128,8 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const volRatio = avgVol20 > 0 ? +(cur.v / avgVol20).toFixed(2) : 1.0;
     const recent15 = bars.slice(Math.max(0, i - 15), i);
     const hi15 = Math.max(...recent15.map(b => b.h)), lo15 = Math.min(...recent15.map(b => b.l));
+    let hiBar = recent15[0], loBar = recent15[0];
+    for (const b of recent15) { if (b.h > hiBar.h) hiBar = b; if (b.l < loBar.l) loBar = b; }
 
     const triggers = [];
     if (isFinite(e20[i]) && isFinite(e50[i]) && isFinite(e20[p]) && isFinite(e50[p])) {
@@ -9965,8 +10152,11 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
 
     const F = window.FEED || {};
     const tag = sym === 'XAUTUSD' ? 'gold' : 'crypto';
-    const headlines = ((F.news && F.news.items) || []).filter(n => (n.mk || []).includes(tag) || (n.mk || []).includes('us')).slice(0, 6).map(n => ({ title: n.title, source: n.src || 'News' }));
+    const headlines = ((F.news && F.news.items) || []).filter(n => (n.mk || []).includes(tag) || (n.mk || []).includes('us')).slice(0, 5).map(n => ({ title: n.title, source: n.src || 'News' }));
     const highImpactNews = headlines.filter(h => /\b(cpi|fomc|fed|rate|crash|etf|liquidation|hack)\b/i.test(h.title)).map(h => h.title);
+
+    // Compact 20-candle OHLCV array keeps prompt strictly < 1,200 tokens (safe for Groq 8k TPM!)
+    const ohlcvCompact = bars.slice(-20).map(b => [+b.o.toFixed(1), +b.h.toFixed(1), +b.l.toFixed(1), +b.c.toFixed(1), Math.round(b.v || 0)]);
 
     return {
       snapshot_ts: Math.floor(Date.now() / 1000),
@@ -9974,29 +10164,30 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       instId: it.def.id,
       symbol: sym === 'XAUTUSD' ? 'XAUUSD' : sym,
       delta_sym: sym,
-      live_price: +px.toFixed(4),
+      live_price: +px.toFixed(2),
       indicators: {
-        ema20: +(isFinite(e20[i]) ? e20[i] : px).toFixed(4),
-        ema50: +(isFinite(e50[i]) ? e50[i] : px).toFixed(4),
-        rsi14: +(isFinite(r14[i]) ? r14[i] : 50).toFixed(2),
-        atr14: +(isFinite(a14[i]) && a14[i] > 0 ? a14[i] : px * 0.002).toFixed(4),
-        macd_hist: +(isFinite(mh[i]) ? mh[i] : 0).toFixed(4),
+        ema20: +(isFinite(e20[i]) ? e20[i] : px).toFixed(2),
+        ema50: +(isFinite(e50[i]) ? e50[i] : px).toFixed(2),
+        rsi14: +(isFinite(r14[i]) ? r14[i] : 50).toFixed(1),
+        atr14: +(isFinite(a14[i]) && a14[i] > 0 ? a14[i] : px * 0.002).toFixed(2),
+        macd_hist: +(isFinite(mh[i]) ? mh[i] : 0).toFixed(3),
         volume_ratio: volRatio,
-        swing_high_15: +hi15.toFixed(4),
-        swing_low_15: +lo15.toFixed(4)
+        swing_high_15: +hi15.toFixed(2),
+        swing_low_15: +lo15.toFixed(2)
       },
-      ohlcv_30: bars.slice(-30).map(b => [b.t, +b.o.toFixed(2), +b.h.toFixed(2), +b.l.toFixed(2), +b.c.toFixed(2), +(b.v || 0).toFixed(1)]),
+      ohlcv_20: ohlcvCompact,
       headlines,
       triggers,
       high_impact_news: highImpactNews,
       gate_fired: triggers.length > 0 || highImpactNews.length > 0,
+      hiBar, loBar,
       bars_ref: bars,
       it_ref: it
     };
   }
 
   /* ============================================================================
-     4. STRICT SCHEMA VALIDATORS FOR AGENTS 1–4 + 100% DETERMINISTIC AGENT 5
+     5. STRICT SCHEMA VALIDATORS (AGENTS 1–4) + 100% DETERMINISTIC AGENT 5
      ============================================================================ */
   const valA1 = o => {
     const bias = String(o.bias || '').toUpperCase();
@@ -10004,7 +10195,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const conf = Math.round(Number(o.confidence));
     if (!isFinite(conf) || conf < 0 || conf > 100) throw new Error('confidence must be 0..100');
     const sup = Number(o.key_levels && o.key_levels.support), res = Number(o.key_levels && o.key_levels.resistance);
-    if (!isFinite(sup) || !isFinite(res)) throw new Error('key_levels.support & resistance must be numbers');
+    if (!isFinite(sup) || !isFinite(res)) throw new Error('key_levels.support & resistance required');
     return {
       bias, confidence: conf, setup_type: String(o.setup_type || 'structure'),
       key_levels: { support: sup, resistance: res },
@@ -10022,9 +10213,10 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     };
   };
   const valA3 = o => {
-    if (typeof o.veto !== 'boolean') throw new Error('veto must be boolean');
+    const v = typeof o.veto === 'boolean' ? o.veto : (/^true$/i.test(String(o.veto)) ? true : /^false$/i.test(String(o.veto)) ? false : null);
+    if (v === null) throw new Error('veto must be boolean');
     return {
-      veto: o.veto,
+      veto: v,
       risk_flags: Array.isArray(o.risk_flags) ? o.risk_flags.map(String) : [],
       counter_thesis: String(o.counter_thesis || '')
     };
@@ -10080,7 +10272,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     };
   }
 
-  /* ----- 5. CHART VECTOR OVERLAY (60FPS VERTICAL SCALE LOCK + ZERO FLICKER) ----- */
+  /* ----- 6. CHART VECTOR OVERLAY (60FPS VERTICAL SCALE LOCK + ZERO FLICKER) ----- */
   function ndDrawKey() { return `${S.chart.id || 'd:BTCUSD'}|${S.chart.tf || 5}`; }
   function ndTimeToX(bars, t) {
     if (!CH || !bars.length) return null;
@@ -10104,7 +10296,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       return;
     }
     const W = Math.round(svg.clientWidth || 340), H = Math.round(svg.clientHeight || 380), plotW = Math.max(120, W - 76);
-    const sigParts = [`${W}x${H}`], zones = [], hlines = [];
+    const sigParts = [`${W}x${H}`], zones = [], hlines = [], tags = [];
     for (const d of list) {
       if (d.type === 'zone') {
         const x1 = d.t1 ? ndTimeToX(bars, d.t1) : 0, x2 = d.t2 ? ndTimeToX(bars, d.t2) : plotW;
@@ -10114,6 +10306,11 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         const ry = +(Math.min(y1, y2)).toFixed(1), rh = +(Math.max(2, Math.abs(y2 - y1))).toFixed(1);
         zones.push({ rx, ry, rw, rh, color: d.color, op: d.op || 0.14 });
         sigParts.push(`z:${rx},${ry},${rw},${rh}`);
+      } else if (d.type === 'tag') {
+        const x = ndTimeToX(bars, d.t), y = ndPriceToY(d.p);
+        if (x == null || y == null || x < 12 || x > plotW - 12 || y < 8 || y > H - 22) continue;
+        tags.push({ x: +x.toFixed(1), y: +y.toFixed(1), pos: d.pos, label: d.label, color: d.color });
+        sigParts.push(`t:${x.toFixed(0)},${y.toFixed(0)},${d.label}`);
       } else if (d.type === 'hline') {
         const y = ndPriceToY(d.p);
         if (y == null || y < -20 || y > H + 20) continue;
@@ -10139,6 +10336,12 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
     let out = `<defs><clipPath id="ndClip"><rect x="0" y="0" width="${plotW}" height="${H - 22}"/></clipPath></defs><g clip-path="url(#ndClip)">`;
     for (const z of zones) out += `<rect x="${z.rx}" y="${z.ry}" width="${z.rw}" height="${z.rh}" fill="${z.color}" fill-opacity="${z.op}" stroke="${z.color}" stroke-opacity="0.45" stroke-width="1"/>`;
+    for (const t of tags) {
+      const dy = t.pos === 'above' ? -15 : 15, bw = Math.max(28, t.label.length * 6.2 + 10);
+      out += `<circle cx="${t.x}" cy="${t.y}" r="3.5" fill="${t.color}" stroke="#090c14" stroke-width="1.3"/>`;
+      out += `<rect x="${t.x - bw / 2}" y="${t.y + dy - 7.5}" width="${bw}" height="15" rx="5" fill="rgba(10,13,20,0.92)" stroke="${t.color}" stroke-width="1.1"/>`;
+      out += `<text x="${t.x}" y="${t.y + dy + 3.2}" text-anchor="middle" fill="${t.color}">${esc(t.label)}</text>`;
+    }
     for (const h of hlines) {
       out += `<line x1="${h.xs}" x2="${plotW}" y1="${h.y}" y2="${h.y}" stroke="${h.color}" stroke-width="${h.w}" ${h.dash ? `stroke-dasharray="${h.dash}"` : ''} stroke-opacity="0.9"/>`;
       const bw = Math.min(138, h.label.length * 6.0 + 12);
@@ -10150,6 +10353,14 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   }
   let ndDrawRaf = 0;
   window.ndScheduleDraw = function(force = false) { cancelAnimationFrame(ndDrawRaf); ndDrawRaf = requestAnimationFrame(() => ndRenderAiDrawings(force)); };
+
+  function ndAddDrawing(item, keyOverride = null) {
+    const k = keyOverride || ndDrawKey();
+    const arr = ND.drawings[k] = ND.drawings[k] || [];
+    arr.push(item);
+    ND.lastSvgSig = '';
+    if (S.view === 'chart') ndRenderAiDrawings(true);
+  }
 
   (function startVerticalScaleSync() {
     let lastProbe = '';
@@ -10174,7 +10385,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     requestAnimationFrame(tick);
   })();
 
-  /* ----- 6. PAPER EXECUTION + REAL 5-AGENT PIPELINE ----- */
+  /* ----- 7. PAPER EXECUTION + REAL 5-AGENT PIPELINE WITH VISIBLE WORKING CURSORS! ----- */
   function ndExecuteRealPaperOrder(snap, a4, a5) {
     const it = snap.it_ref;
     if (!it || it.active) return null;
@@ -10205,25 +10416,16 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     return tr;
   }
 
-  function ndApplyChartDrawingsFromAudit(instId, bars, a1, a4, a5) {
-    const key = `${instId}|${S.chart.tf || 5}`;
-    const list = [];
-    if (a1 && a1.key_levels) {
-      if (a1.key_levels.resistance > 0) list.push({ type: 'hline', p: a1.key_levels.resistance, label: `RES ${ndShortP(a1.key_levels.resistance)}`, color: '#ff3b6b', dash: '5 4', w: 1.2 });
-      if (a1.key_levels.support > 0) list.push({ type: 'hline', p: a1.key_levels.support, label: `SUP ${ndShortP(a1.key_levels.support)}`, color: '#00e89d', dash: '5 4', w: 1.2 });
-    }
-    if (a5 && a5.approved && a4 && (a4.action === 'BUY' || a4.action === 'SELL') && bars && bars.length) {
-      const lastBar = bars[bars.length - 1], stepS = (S.chart.tf || 5) * 60, tFut = lastBar.t + stepS * 10;
-      const xFrom = bars[Math.max(0, bars.length - 28)].t;
-      list.push({ type: 'zone', t1: lastBar.t, t2: tFut, hi: Math.max(a4.entry, a4.stop_loss), lo: Math.min(a4.entry, a4.stop_loss), color: '#ff3b6b', op: 0.14 });
-      list.push({ type: 'zone', t1: lastBar.t, t2: tFut, hi: Math.max(a4.entry, a4.take_profit_1), lo: Math.min(a4.entry, a4.take_profit_1), color: '#00e89d', op: 0.14 });
-      list.push({ type: 'hline', p: a4.stop_loss, xFrom, label: `SL ${ndShortP(a4.stop_loss)}`, color: '#ff3b6b', dash: '4 3', w: 1.6 });
-      list.push({ type: 'hline', p: a4.take_profit_1, xFrom, label: `T1 ${ndShortP(a4.take_profit_1)}`, color: '#00e89d', w: 1.8 });
-      list.push({ type: 'hline', p: a4.entry, xFrom, label: `${a4.action} ${ndShortP(a4.entry)}`, color: '#38e8ff', dash: '2 2', w: 1.3 });
-    }
-    ND.drawings[key] = list;
-    ND.lastSvgSig = '';
-    if (S.view === 'chart' && S.chart.id === instId) ndRenderAiDrawings(true);
+  function ndPushChartWork(agId, text) {
+    const list = document.getElementById('ndCwList');
+    if (!list) return;
+    const a = ND_AGENTS[agId] || ND_AGENTS.a1;
+    const row = document.createElement('div');
+    row.className = 'nd-cwrow';
+    row.style.setProperty('--ac', a.color);
+    row.innerHTML = `<b>${a.icon} ${a.short}</b><span>${esc(text)}</span>`;
+    list.appendChild(row);
+    list.scrollTop = list.scrollHeight;
   }
 
   function ndPushMsg(agId, text, tags = [], brain = '', isVerdict = false) {
@@ -10246,7 +10448,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       `<div class="nd-rc-st ${a5.approved ? 'ok' : 'veto'}"><span>${a5.approved ? `✅ ORDER EXECUTED · ${a5.lots} lots` : '🛑 REJECTED: ' + esc((a5.reasons || []).join(', '))}</span><span>${a5.latency_ms}ms · 0 LLM</span></div>`;
   }
 
-  async function ndRunReal5AgentPipeline(instIdOverride = null, triggerReason = 'manual') {
+  async function ndRunReal5AgentPipeline(instIdOverride = null, triggerReason = 'manual', visualTour = true) {
     if (ND.busy) return null;
     const targetId = instIdOverride || (S.view === 'chart' ? S.chart.id : 'd:' + ND.sym) || 'd:BTCUSD';
     const useBars = (S.view === 'chart' && S.chart.id === targetId && S.chart.bars && S.chart.bars.length >= 55) ? S.chart.bars : null;
@@ -10257,10 +10459,12 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     }
 
     ND.busy = true;
+    ND.abortVisual = false;
     ND.sym = snap.delta_sym;
     ndSyncDriveBtn();
     const btnA = document.getElementById('ndAnalyzeChart');
-    if (btnA) { btnA.disabled = true; btnA.textContent = '⏳ Running 5 Real Agents…'; }
+    if (btnA) { btnA.disabled = true; btnA.textContent = '⏳ 5 Real Agents Working…'; }
+    const showVis = visualTour && ND_CFG.showCursors;
 
     ['a1', 'a2', 'a3', 'a4', 'a5'].forEach(k => { ND.ag[k].status = 'PENDING'; ND.ag[k].cls = ''; ND.ag[k].json = null; });
     if (S.view === 'algo') ndPaintCouncilUI();
@@ -10268,6 +10472,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     try {
       const bUrl = (ND_CFG.backendUrl || '').trim().replace(/\/+$/, '');
       if (bUrl) {
+        if (showVis) ndSetHud(true, 1, `<b>Backend 5-Agent Pipeline</b> · Streaming real analysis for ${snap.symbol}…`);
         const r = await ndFetchTimed(`${bUrl}/api/analyze`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ symbol: snap.symbol })
@@ -10279,68 +10484,186 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       }
 
       if (!ndActiveProviders().length) {
-        throw new Error('No AI keys set & no FastAPI Backend URL set. Add Groq/Gemini/OpenRouter keys in Settings or Council.');
+        throw new Error('No AI keys set & no FastAPI Backend URL set. Add Groq/Gemini/OpenRouter keys in Council or Settings.');
       }
 
-      ND.ag.a1.status = 'RUNNING…'; ND.ag.a1.cls = 'thinking';
-      ND.ag.a2.status = 'RUNNING…'; ND.ag.a2.cls = 'thinking';
+      // 1. Visual Prep: Open Chart so you visibly watch Agent 1 & Agent 2 work in real time!
+      const drawKey = `${targetId}|${S.chart.tf || 5}`;
+      ND.drawings[drawKey] = [];
+      ND.lastSvgSig = '';
+      if (showVis) {
+        ndHideAllCursors();
+        ndRenderCornerDock(false);
+        if (ND_CFG.multiTabVisual && (S.view !== 'chart' || S.chart.id !== targetId)) {
+          openChart(targetId);
+          await ndSleep(320);
+        }
+        const cwL = document.getElementById('ndCwList'); if (cwL) cwL.innerHTML = '';
+        const cwV = document.getElementById('ndCwVerdict'); if (cwV) cwV.hidden = true;
+        const cwT = document.getElementById('ndCwTitle'); if (cwT) cwT.textContent = `⚡ Real 5-Agent Pipeline · ${snap.delta_sym}`;
+        const cwS = document.getElementById('ndCwSub'); if (cwS) cwS.textContent = 'Agents 1 & 2 calling real Groq & Gemini APIs in parallel…';
+        ndSetHud(true, 0, `<b>1/5 · Agents 1 &amp; 2 (Parallel)</b> — Groq Technical + Gemini Macro live on ${snap.symbol}`);
+      }
+
+      // 2. FIRE REAL AGENTS 1 & 2 IN PARALLEL ON ONE TIMESTAMPED SNAPSHOT!
+      ND.ag.a1.status = 'GROQ LIVE…'; ND.ag.a1.cls = 'thinking';
+      ND.ag.a2.status = 'GEMINI LIVE…'; ND.ag.a2.cls = 'thinking';
       if (S.view === 'algo') ndPaintCouncilUI();
 
-      const a1Sys = 'You are Agent 1: Technical & Chart Structure Analyst. Analyze ONLY the real calculated indicators & last 30 OHLCV candles [t,o,h,l,c,v]. Return STRICT JSON: {"bias":"BULLISH|BEARISH|NEUTRAL","confidence":0-100,"setup_type":"...","key_levels":{"support":number,"resistance":number},"chart_drawings":[{"type":"hline","price":number,"label":"..."}],"reasoning":"..."}';
-      const a1User = JSON.stringify({ symbol: snap.symbol, snapshot_ts: snap.snapshot_ts, live_price: snap.live_price, indicators: snap.indicators, triggers: snap.triggers, ohlcv_30: snap.ohlcv_30 });
+      // Position live working cursors on the ACTUAL chart & orderflow while the real APIs are in-flight!
+      const bars = (S.view === 'chart' && S.chart.bars && S.chart.bars.length >= 40) ? S.chart.bars : snap.bars_ref;
+      const wrap = document.getElementById('ndChartWrap');
+      const W = wrap ? wrap.clientWidth : 340, H = wrap ? wrap.clientHeight : 380, plotW = W - 76;
+      if (showVis && S.view === 'chart') {
+        if (CH && bars.length) {
+          CH.chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, bars.length - 75), to: bars.length + 12 });
+        }
+        ndMoveToChart('a1', plotW * 0.42, H * 0.34, `Groq reading 20 candles…`, true);
+        ndMoveToChart('a2', plotW * 0.72, H * 0.68, `Gemini reading ${snap.headlines.length} headlines…`, true);
+      }
 
-      const a2Sys = 'You are Agent 2: Macro, News & Sentiment Analyst. Score directional sentiment (-1.0 to 1.0) from real headlines & flag volatility traps. Return STRICT JSON: {"sentiment_score":number,"high_impact_events":[...],"catalyst_summary":"..."}';
-      const a2User = JSON.stringify({ symbol: snap.symbol, snapshot_ts: snap.snapshot_ts, headlines: snap.headlines, high_impact_news: snap.high_impact_news });
+      const a1Sys = 'You are Agent 1: Technical & Chart Structure Analyst. Analyze ONLY the real indicators and last 20 OHLCV candles [o,h,l,c,v]. Return STRICT JSON: {"bias":"BULLISH|BEARISH|NEUTRAL","confidence":0-100,"setup_type":"...","key_levels":{"support":number,"resistance":number},"chart_drawings":[{"type":"hline","price":number,"label":"..."}],"reasoning":"2 concise sentences"}';
+      const a1User = JSON.stringify({ symbol: snap.symbol, ts: snap.snapshot_ts, live_price: snap.live_price, indicators: snap.indicators, triggers: snap.triggers, ohlcv_20: snap.ohlcv_20 });
+
+      const a2Sys = 'You are Agent 2: Macro, News & Sentiment Analyst. Score directional sentiment (-1.0 to 1.0) from real headlines and flag volatility traps. Return STRICT JSON: {"sentiment_score":number,"high_impact_events":[...],"catalyst_summary":"2 concise sentences"}';
+      const a2User = JSON.stringify({ symbol: snap.symbol, ts: snap.snapshot_ts, headlines: snap.headlines, high_impact_news: snap.high_impact_news });
 
       const [res1, res2] = await Promise.all([
-        ndLLMRouter.callStructured([['groq', 'openai/gpt-oss-120b'], ['groq', 'qwen/qwen3.8-27b'], ['gemini', 'gemini-3.5-flash-lite']], valA1, '{"bias","confidence","setup_type","key_levels":{"support","resistance"},"chart_drawings","reasoning"}', a1Sys, a1User),
-        ndLLMRouter.callStructured([['gemini', 'gemini-3.5-flash-lite'], ['groq', 'openai/gpt-oss-20b']], valA2, '{"sentiment_score","high_impact_events","catalyst_summary"}', a2Sys, a2User)
+        ndLLMRouter.callStructured([['groq', ND_CFG.mGroq || 'openai/gpt-oss-120b'], ['groq', 'qwen/qwen3.8-27b'], ['groq', 'openai/gpt-oss-20b'], ['gemini', 'gemini-3.5-flash-lite'], ['gemini', 'gemini-3.1-flash-lite'], ['openrouter', ND_CFG.mOr || 'openrouter/free']], valA1, '{"bias","confidence","setup_type","key_levels":{"support","resistance"},"chart_drawings","reasoning"}', a1Sys, a1User),
+        ndLLMRouter.callStructured([['gemini', ND_CFG.mGemini || 'gemini-3.5-flash-lite'], ['gemini', 'gemini-3.1-flash-lite'], ['gemini', 'gemini-3.6-flash'], ['groq', 'openai/gpt-oss-20b'], ['groq', 'qwen/qwen3.8-27b'], ['openrouter', ND_CFG.mOr || 'openrouter/free']], valA2, '{"sentiment_score","high_impact_events","catalyst_summary"}', a2Sys, a2User)
       ]);
 
       const a1 = res1.data, m1 = res1.meta;
       const a2 = res2.data, m2 = res2.meta;
       ND.ag.a1 = { status: `${a1.bias} ${a1.confidence}%`, cls: a1.bias === 'BULLISH' ? 'bull' : a1.bias === 'BEARISH' ? 'bear' : 'done', label: 'Agent 1 · Technical', provider: `${m1.provider} / ${m1.model}`, ms: m1.latency_ms, tokens: m1.total_tokens, json: a1 };
       ND.ag.a2 = { status: `SENT ${a2.sentiment_score >= 0 ? '+' : ''}${a2.sentiment_score}`, cls: a2.sentiment_score > 0.15 ? 'bull' : a2.sentiment_score < -0.15 ? 'bear' : 'done', label: 'Agent 2 · Macro/News', provider: `${m2.provider} / ${m2.model}`, ms: m2.latency_ms, tokens: m2.total_tokens, json: a2 };
-      ndPushMsg('a1', `${a1.reasoning}`, [[`${a1.bias} (${a1.confidence}%)`, a1.bias === 'BULLISH' ? 'up' : a1.bias === 'BEARISH' ? 'dn' : 'am'], [`SUP ${ndShortP(a1.key_levels.support)} · RES ${ndShortP(a1.key_levels.resistance)}`, '']], `${m1.provider} / ${m1.model} · ${m1.latency_ms}ms · ${m1.total_tokens} tok`);
-      ndPushMsg('a2', `${a2.catalyst_summary}`, [[`Sentiment ${a2.sentiment_score}`, a2.sentiment_score >= 0 ? 'up' : 'dn'], [`${a2.high_impact_events.length} Events`, 'am']], `${m2.provider} / ${m2.model} · ${m2.latency_ms}ms · ${m2.total_tokens} tok`);
-      if (S.view === 'algo') ndPaintCouncilUI();
+      ndPushMsg('a1', a1.reasoning, [[`${a1.bias} (${a1.confidence}%)`, a1.bias === 'BULLISH' ? 'up' : a1.bias === 'BEARISH' ? 'dn' : 'am'], [`SUP ${ndShortP(a1.key_levels.support)} · RES ${ndShortP(a1.key_levels.resistance)}`, '']], `${m1.provider} / ${m1.model} · ${m1.latency_ms}ms · ${m1.total_tokens} tok`);
+      ndPushMsg('a2', a2.catalyst_summary, [[`Sentiment ${a2.sentiment_score}`, a2.sentiment_score >= 0 ? 'up' : 'dn'], [`${a2.high_impact_events.length} Events`, 'am']], `${m2.provider} / ${m2.model} · ${m2.latency_ms}ms · ${m2.total_tokens} tok`);
+      ndPushChartWork('a1', `[${m1.provider} ${m1.latency_ms}ms] ${a1.bias} (${a1.confidence}%) · SUP ${ndShortP(a1.key_levels.support)} · RES ${ndShortP(a1.key_levels.resistance)}.`);
+      ndPushChartWork('a2', `[${m2.provider} ${m2.latency_ms}ms] Sentiment ${a2.sentiment_score} · ${a2.catalyst_summary.slice(0, 88)}.`);
 
+      // Agent 1 cursor physically plots its REAL LLM-returned Resistance & Support levels on the chart!
+      if (a1.key_levels.resistance > 0) {
+        if (showVis && S.view === 'chart') {
+          ndMoveToChart('a1', plotW * 0.56, ndPriceToY(a1.key_levels.resistance) ?? H * 0.24, `Drawing RES ${ndShortP(a1.key_levels.resistance)}`, true);
+          await ndSleep(260);
+        }
+        ndAddDrawing({ type: 'hline', p: a1.key_levels.resistance, label: `RES ${ndShortP(a1.key_levels.resistance)}`, color: '#ff3b6b', dash: '5 4', w: 1.3 }, drawKey);
+      }
+      if (a1.key_levels.support > 0) {
+        if (showVis && S.view === 'chart') {
+          ndMoveToChart('a1', plotW * 0.56, ndPriceToY(a1.key_levels.support) ?? H * 0.76, `Drawing SUP ${ndShortP(a1.key_levels.support)}`, true);
+          await ndSleep(260);
+        }
+        ndAddDrawing({ type: 'hline', p: a1.key_levels.support, label: `SUP ${ndShortP(a1.key_levels.support)}`, color: '#00e89d', dash: '5 4', w: 1.3 }, drawKey);
+      }
+      if (snap.hiBar) ndAddDrawing({ type: 'tag', t: snap.hiBar.t, p: snap.hiBar.h, pos: 'above', label: '15H', color: '#ff3b6b' }, drawKey);
+      if (snap.loBar) ndAddDrawing({ type: 'tag', t: snap.loBar.t, p: snap.loBar.l, pos: 'below', label: '15L', color: '#00e89d' }, drawKey);
+      if (showVis) {
+        ndMoveToChart('a2', plotW * 0.65, H * 0.52, `Sent ${a2.sentiment_score >= 0 ? '+' : ''}${a2.sentiment_score}`, true);
+        await ndSleep(240);
+        ndHideCursor('a1'); ndHideCursor('a2');
+      }
+
+      // 3. AGENT 3 — BEAR / DEVIL'S ADVOCATE (ONLY IF AGENT 1 CONF >= 65!)
       let a3 = null, m3 = { provider: 'skipped', model: 'quota_guard (agent1_conf<65)', latency_ms: 0, total_tokens: 0 };
       if (a1.confidence >= 65) {
-        ND.ag.a3.status = 'TRYING TO KILL…'; ND.ag.a3.cls = 'thinking';
+        if (showVis) {
+          ndSetHud(true, 2, `<b>3/5 · Agent 3 Bear Veto</b> — OpenRouter stress-testing ${a1.bias} (${a1.confidence}%)`);
+          if (S.view === 'chart') ndMoveToChart('a3', plotW * 0.5, H * 0.44, 'OpenRouter trying to kill trade…', true);
+        }
+        ND.ag.a3.status = 'STRESS TEST…'; ND.ag.a3.cls = 'thinking';
         if (S.view === 'algo') ndPaintCouncilUI();
-        const a3Sys = 'You are Agent 3: Bear / Devil’s Advocate. Actively try to KILL the proposed trade: check for fakeouts, overextended RSI, poor R:R, or macro news traps. Return STRICT JSON: {"veto":boolean,"risk_flags":[...],"counter_thesis":"..."}';
+        const a3Sys = 'You are Agent 3: Bear / Devil’s Advocate. Actively try to KILL the proposed trade: check fakeouts, overextended RSI, poor R:R, or news traps. Return STRICT JSON: {"veto":boolean,"risk_flags":[...],"counter_thesis":"2 concise sentences"}';
         const a3User = JSON.stringify({ symbol: snap.symbol, live_price: snap.live_price, indicators: snap.indicators, agent1: a1, agent2: a2 });
-        const res3 = await ndLLMRouter.callStructured([['openrouter', ND_CFG.mOr || 'openrouter/free'], ['openrouter', 'nvidia/nemotron-3.5-super-vl:free'], ['groq', 'openai/gpt-oss-120b']], valA3, '{"veto":boolean,"risk_flags":[],"counter_thesis":""}', a3Sys, a3User);
+        const res3 = await ndLLMRouter.callStructured(
+          [['openrouter', ND_CFG.mOr || 'openrouter/free'], ['groq', 'qwen/qwen3.8-27b'], ['groq', ND_CFG.mGroq || 'openai/gpt-oss-120b'], ['gemini', 'gemini-3.1-flash-lite'], ['gemini', 'gemini-3.5-flash-lite']],
+          valA3, '{"veto":boolean,"risk_flags":[],"counter_thesis":""}', a3Sys, a3User
+        );
         a3 = res3.data; m3 = res3.meta;
         ND.ag.a3 = { status: a3.veto ? '🛑 VETO' : 'NO VETO', cls: a3.veto ? 'veto' : 'bull', label: 'Agent 3 · Bear Veto', provider: `${m3.provider} / ${m3.model}`, ms: m3.latency_ms, tokens: m3.total_tokens, json: a3 };
         ndPushMsg('a3', a3.counter_thesis, [[a3.veto ? '🛑 VETO: TRUE' : 'VETO: FALSE', a3.veto ? 'dn' : 'up'], ...a3.risk_flags.slice(0, 2).map(f => [f, 'am'])], `${m3.provider} / ${m3.model} · ${m3.latency_ms}ms · ${m3.total_tokens} tok`);
+        ndPushChartWork('a3', `[${m3.provider} ${m3.latency_ms}ms] ${a3.veto ? '🛑 VETOED' : '✅ No Veto'} · ${a3.counter_thesis.slice(0, 86)}.`);
+        if (showVis && S.view === 'chart') {
+          ndMoveToChart('a3', plotW * 0.5, H * 0.44, a3.veto ? '🛑 VETO: KILL TRADE' : '✅ Passed Bear Check', true);
+          await ndSleep(340);
+          ndHideCursor('a3');
+        }
       } else {
         ND.ag.a3 = { status: 'SKIPPED (<65%)', cls: 'done', label: 'Agent 3 · Bear Veto', provider: 'skipped / quota_guard', ms: 0, tokens: 0, json: { skipped: true, reason: `Agent 1 confidence ${a1.confidence} < 65 (OpenRouter 50 RPD conserved)` } };
+        ndPushChartWork('a3', `Skipped (Agent 1 conf ${a1.confidence}% < 65% — OpenRouter quota saved).`);
       }
+
+      // 4. AGENT 4 — CIO STRATEGIST (Real Gemini API call + visual work!)
+      if (showVis) {
+        ndSetHud(true, 3, `<b>4/5 · Agent 4 CIO</b> — Gemini synthesizing all 3 agents + Paper Equity`);
+        if (S.view === 'chart') ndMoveToChart('a4', plotW * 0.62, H * 0.5, 'Gemini CIO synthesizing plan…', true);
+      }
+      ND.ag.a4.status = 'CIO LIVE…'; ND.ag.a4.cls = 'thinking';
       if (S.view === 'algo') ndPaintCouncilUI();
 
-      ND.ag.a4.status = 'DECIDING…'; ND.ag.a4.cls = 'thinking';
-      if (S.view === 'algo') ndPaintCouncilUI();
       const acc = ndGetRealAccountSummary();
       const highConv = a1.confidence >= 75 && (!a3 || !a3.veto);
       const a4Routes = highConv
-        ? [['gemini', 'gemini-3.8-flash'], ['gemini', 'gemini-3.5-flash-lite'], ['groq', 'openai/gpt-oss-120b']]
-        : [['gemini', 'gemini-3.5-flash-lite'], ['groq', 'openai/gpt-oss-120b']];
-      const a4Sys = 'You are Agent 4: Portfolio Strategist / CIO. Synthesize Agents 1, 2, 3 + real account equity and daily PnL. If proposing BUY or SELL ensure Risk:Reward >= 1.5, else output HOLD. Return STRICT JSON: {"action":"BUY|SELL|HOLD","symbol":"...","entry":number,"stop_loss":number,"take_profit_1":number,"confidence":0-100,"reasoning":"..."}';
+        ? [['gemini', 'gemini-3.8-flash'], ['gemini', 'gemini-3.5-flash-lite'], ['gemini', 'gemini-3.1-flash-lite'], ['groq', ND_CFG.mGroq || 'openai/gpt-oss-120b'], ['groq', 'qwen/qwen3.8-27b'], ['openrouter', ND_CFG.mOr || 'openrouter/free']]
+        : [['gemini', 'gemini-3.5-flash-lite'], ['gemini', 'gemini-3.1-flash-lite'], ['groq', ND_CFG.mGroq || 'openai/gpt-oss-120b'], ['groq', 'openai/gpt-oss-20b'], ['openrouter', ND_CFG.mOr || 'openrouter/free']];
+      const a4Sys = 'You are Agent 4: Portfolio Strategist / CIO. Synthesize Agents 1, 2, 3 + real account equity and daily PnL. If proposing BUY or SELL ensure Risk:Reward >= 1.5, else output HOLD. Return STRICT JSON: {"action":"BUY|SELL|HOLD","symbol":"...","entry":number,"stop_loss":number,"take_profit_1":number,"confidence":0-100,"reasoning":"2 concise sentences"}';
       const a4User = JSON.stringify({ symbol: snap.symbol, live_price: snap.live_price, atr14: snap.indicators.atr14, account: { equity_inr: acc.equity_inr, today_pnl_inr: acc.today_pnl_inr, daily_dd_pct: acc.daily_drawdown_pct, open_count: acc.open_trades.length }, agent1: a1, agent2: a2, agent3: a3 || { skipped: true } });
       const res4 = await ndLLMRouter.callStructured(a4Routes, valA4, '{"action":"BUY|SELL|HOLD","symbol":"","entry":0,"stop_loss":0,"take_profit_1":0,"confidence":0,"reasoning":""}', a4Sys, a4User);
       const a4 = res4.data, m4 = res4.meta;
       ND.ag.a4 = { status: `${a4.action} ${a4.confidence}%`, cls: a4.action === 'BUY' ? 'bull' : a4.action === 'SELL' ? 'bear' : 'done', label: 'Agent 4 · CIO', provider: `${m4.provider} / ${m4.model}`, ms: m4.latency_ms, tokens: m4.total_tokens, json: a4 };
+      ndPushChartWork('a4', `[${m4.provider} ${m4.latency_ms}ms] CIO proposes ${a4.action} (${a4.confidence}%) · ${a4.reasoning.slice(0, 88)}.`);
 
+      // 5. AGENT 5 — 100% DETERMINISTIC RISK GATE (Visibly taps Signals tab -> audits Risk Card -> returns to Chart!)
       const a5 = runAgent5DeterministicRiskGate(snap, a3, a4, acc);
-      const m5 = { provider: 'deterministic', model: 'js-risk-gate-v21', latency_ms: a5.latency_ms, total_tokens: 0 };
+      const m5 = { provider: 'deterministic', model: 'js-risk-gate-v22', latency_ms: a5.latency_ms, total_tokens: 0 };
       ND.ag.a5 = { status: a5.approved ? `✅ EXEC ${a5.lots}L` : '🛑 BLOCKED', cls: a5.approved ? 'bull' : 'veto', label: 'Agent 5 · Risk Gate', provider: 'deterministic / code-only', ms: a5.latency_ms, tokens: 0, json: a5 };
-
-      if (a5.approved) ndExecuteRealPaperOrder(snap, a4, a5);
       ndRenderAegisCardFromA5(snap.delta_sym, a5);
-      ndApplyChartDrawingsFromAudit(targetId, snap.bars_ref, a1, a4, a5);
 
+      if (showVis && ND_CFG.multiTabVisual && !ND.abortVisual) {
+        ndHideCursor('a4');
+        ndSetHud(true, 4, `<b>5/5 · Agent 5 Risk Gate</b> — Auditing Equity ≤1.5%, R:R ≥1.5 &amp; Daily DD ≤3%`);
+        await ndAgentTap('a5', '#nav button[data-v="log"]', 'Auditing Paper Risk Gate', true, 420);
+        const aCard = document.getElementById('ndAegisCard');
+        if (aCard) {
+          ndHighlight(aCard, a5.approved ? '#00e89d' : '#ff3b6b', 1100);
+          await ndAgentTap('a5', aCard, a5.approved ? `✅ APPROVED ${a5.lots} lots` : `🛑 REJECTED (${a5.reasons[0] || 'BLOCK'})`, false, 480);
+        }
+        await ndAgentTap('a5', '#nav button[data-v="chart"]', a5.approved ? `Plotting ${a4.action} Order` : 'Returning (No Position)', true, 400);
+      }
+
+      // ONLY execute paper order & draw Long/Short bracket if Agent 5 Deterministic Risk Gate APPROVED!
+      if (a5.approved) {
+        ndExecuteRealPaperOrder(snap, a4, a5);
+        const curBars = (S.chart.bars && S.chart.bars.length) ? S.chart.bars : snap.bars_ref;
+        const lastBar = curBars[curBars.length - 1], stepS = (S.chart.tf || 5) * 60, tFut = lastBar.t + stepS * 10;
+        const xFrom = curBars[Math.max(0, curBars.length - 28)].t;
+        if (showVis && S.view === 'chart') {
+          ndMoveToChart('a5', plotW * 0.74, ndPriceToY(a4.stop_loss) ?? H * 0.68, `SL ${ndShortP(a4.stop_loss)}`, true);
+          await ndSleep(220);
+        }
+        ndAddDrawing({ type: 'zone', t1: lastBar.t, t2: tFut, hi: Math.max(a4.entry, a4.stop_loss), lo: Math.min(a4.entry, a4.stop_loss), color: '#ff3b6b', op: 0.14 }, drawKey);
+        ndAddDrawing({ type: 'hline', p: a4.stop_loss, xFrom, label: `SL ${ndShortP(a4.stop_loss)}`, color: '#ff3b6b', dash: '4 3', w: 1.6 }, drawKey);
+        if (showVis && S.view === 'chart') {
+          ndMoveToChart('a5', plotW * 0.74, ndPriceToY(a4.take_profit_1) ?? H * 0.32, `T1 ${ndShortP(a4.take_profit_1)}`, true);
+          await ndSleep(220);
+        }
+        ndAddDrawing({ type: 'zone', t1: lastBar.t, t2: tFut, hi: Math.max(a4.entry, a4.take_profit_1), lo: Math.min(a4.entry, a4.take_profit_1), color: '#00e89d', op: 0.14 }, drawKey);
+        ndAddDrawing({ type: 'hline', p: a4.take_profit_1, xFrom, label: `T1 ${ndShortP(a4.take_profit_1)}`, color: '#00e89d', w: 1.8 }, drawKey);
+        ndAddDrawing({ type: 'hline', p: a4.entry, xFrom, label: `${a4.action} ${ndShortP(a4.entry)}`, color: '#38e8ff', dash: '2 2', w: 1.3 }, drawKey);
+      } else if (showVis && S.view === 'chart') {
+        ndMoveToChart('a5', plotW * 0.62, ndPriceToY(snap.live_price) ?? H * 0.5, '🛑 BLOCKED · NO POSITION', true);
+        await ndSleep(340);
+      }
+
+      if (showVis) {
+        ndMoveToChart('a5', 24, 18, '5 Agents Parked', false);
+        await ndSleep(300);
+        ndHideAllCursors();
+        ndRenderCornerDock(true);
+      }
+
+      ndPushChartWork('a5', a5.approved ? `✅ APPROVED: ${a5.lots} lots · R:R ${a5.rr_ratio}:1 · Risk ₹${a5.exact_risk_inr}.` : `🛑 REJECTED: ${a5.reasons.join(', ')}.`);
       ndPushMsg('a4', a4.reasoning, [[`CIO: ${a4.action} (${a4.confidence}%)`, a4.action === 'BUY' ? 'up' : a4.action === 'SELL' ? 'dn' : 'am'], [`R:R ${a5.rr_ratio}:1`, '']], `${m4.provider} / ${m4.model} · ${m4.latency_ms}ms · ${m4.total_tokens} tok`, true);
       ndPushMsg('a5', a5.approved
         ? `APPROVED & EXECUTED: ${a4.action} ${a5.lots} lots (${a5.coins}) @ ${fmtP(a4.entry)} · SL ${fmtP(a4.stop_loss)} · T1 ${fmtP(a4.take_profit_1)} · Risk ₹${a5.exact_risk_inr} (≤1.5%)`
@@ -10349,7 +10672,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
 
       const cwTitle = document.getElementById('ndCwTitle'), cwSub = document.getElementById('ndCwSub'), cwVd = document.getElementById('ndCwVerdict');
       if (cwTitle) cwTitle.textContent = a5.approved ? `✅ Agent 5 Approved ${a4.action} · ${snap.delta_sym}` : `🛡️ Agent 5 Blocked Trade · ${snap.delta_sym}`;
-      if (cwSub) cwSub.textContent = `Real Snapshot @ ${new Date(snap.snapshot_ts * 1000).toLocaleTimeString('en-IN')} · Zero mocks · Inspect Raw JSON in Council`;
+      if (cwSub) cwSub.textContent = `Real Snapshot @ ${new Date(snap.snapshot_ts * 1000).toLocaleTimeString('en-IN')} · Tap parked corner dock for Raw JSON Proof`;
       if (cwVd) {
         cwVd.hidden = false;
         cwVd.innerHTML = a5.approved
@@ -10367,6 +10690,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       if (S.view === 'algo') ndPaintCouncilUI();
       return audit;
     } catch (e) {
+      ndHideAllCursors();
       const errMsg = String(e.message || e);
       ndPushMsg('desk', `Pipeline Error (Real — No Mock Fallback): ${errMsg}`, [['REAL API ERROR', 'dn']], 'LLMRouter');
       window.smartAlert('err', 'AI Pipeline Error', errMsg, { openBrains: true });
@@ -10374,6 +10698,9 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       return null;
     } finally {
       ND.busy = false;
+      ND.abortVisual = false;
+      ndSetHud(false);
+      ndHideAllCursors();
       ndSyncDriveBtn();
       if (btnA) { btnA.disabled = false; btnA.textContent = '🧠 Analysis This Chart'; }
       if (S.view === 'algo') ndPaintCouncilUI();
@@ -10396,7 +10723,6 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     mapAg('a4', aud.agent4, t.agent4, 'Agent 4 · CIO');
     mapAg('a5', aud.agent5, t.agent5, 'Agent 5 · Risk Gate');
     saveNdAudit(aud);
-    if (targetId && bars) ndApplyChartDrawingsFromAudit(targetId, bars, aud.agent1, aud.agent4, aud.agent5);
     if (aud.agent4) ndPushMsg('a4', aud.agent4.reasoning, [[`CIO: ${aud.agent4.action} (${aud.agent4.confidence}%)`, aud.agent4.action === 'BUY' ? 'up' : aud.agent4.action === 'SELL' ? 'dn' : 'am']], `${t.agent4?.provider || 'backend'} / ${t.agent4?.model || ''}`, true);
     if (aud.agent5) {
       ndRenderAegisCardFromA5(aud.symbol, aud.agent5);
@@ -10406,7 +10732,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   }
 
   /* ============================================================================
-     7. DIRECT INTENT-AWARE DESK CHAT Q&A (Fixes "Aaj ka pnl kya he" 100%!)
+     8. DIRECT INTENT-AWARE DESK CHAT Q&A (Hinglish / Hindi / English)
      ============================================================================ */
   async function ndHandleDeskChat(question) {
     const q = String(question || '').trim();
@@ -10416,13 +10742,12 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const wantsPipeline = /\b(run analysis|analyze|analyse|analysis|run council|full debate|take trade|trade setup|signal check)\b/i.test(q);
     if (wantsPipeline) {
       const symM = /\beth\b|ethereum/i.test(q) ? 'd:ETHUSD' : /\bgold\b|xau/i.test(q) ? 'd:XAUTUSD' : /\bbtc\b|bitcoin/i.test(q) ? 'd:BTCUSD' : ('d:' + ND.sym);
-      await ndRunReal5AgentPipeline(symM, 'manual_chat');
+      await ndRunReal5AgentPipeline(symM, 'manual_chat', true);
       return;
     }
 
     const acc = ndGetRealAccountSummary();
     const bUrl = (ND_CFG.backendUrl || '').trim().replace(/\/+$/, '');
-
     if (bUrl) {
       try {
         const r = await ndFetchTimed(`${bUrl}/api/chat`, {
@@ -10441,26 +10766,19 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     }
 
     const fastFacts = {
-      today_pnl_inr: acc.today_pnl_inr,
-      today_closed_trades: acc.today_closed_count,
-      open_mtm_inr: acc.open_mtm_inr,
-      paper_balance_inr: acc.equity_inr,
-      start_capital_inr: acc.start_capital_inr,
-      total_realized_pnl_inr: acc.realized_total_inr,
-      win_rate_pct: acc.win_rate_pct,
-      total_closed_trades: acc.total_closed,
-      daily_drawdown_pct: acc.daily_drawdown_pct,
-      open_positions: acc.open_trades,
-      live_prices: acc.live_prices
+      today_pnl_inr: acc.today_pnl_inr, today_closed_trades: acc.today_closed_count,
+      open_mtm_inr: acc.open_mtm_inr, paper_balance_inr: acc.equity_inr,
+      start_capital_inr: acc.start_capital_inr, total_realized_pnl_inr: acc.realized_total_inr,
+      win_rate_pct: acc.win_rate_pct, total_closed_trades: acc.total_closed,
+      daily_drawdown_pct: acc.daily_drawdown_pct, open_positions: acc.open_trades, live_prices: acc.live_prices
     };
 
     if (ndActiveProviders().length) {
       try {
-        const sys = 'You are TradeBot Desk Assistant. Answer the user’s EXACT question directly and concisely in 1-3 lines in the SAME language they used (Hinglish, Hindi, or English) using ONLY the real live JSON numbers provided. Never dump an unsolicited chart analysis or trade setup unless they asked for one.';
+        const sys = 'You are TradeBot Desk Assistant. Answer the user’s EXACT question directly and concisely in 1-3 lines in the SAME language they used (Hinglish, Hindi, or English) using ONLY the real live JSON numbers provided. Never dump an unsolicited trade setup unless they asked.';
         const res = await ndLLMRouter.callText(
           [['groq', 'openai/gpt-oss-20b'], ['gemini', 'gemini-3.5-flash-lite'], ['groq', 'openai/gpt-oss-120b'], ['openrouter', ND_CFG.mOr || 'openrouter/free']],
-          sys,
-          JSON.stringify({ user_question: q, live_data: fastFacts })
+          sys, JSON.stringify({ user_question: q, live_data: fastFacts })
         );
         ndPushMsg('desk', res.text, [[`Today: ${rs(acc.today_pnl_inr)}`, acc.today_pnl_inr >= 0 ? 'up' : 'dn'], [`Bal: ₹${acc.equity_inr.toLocaleString('en-IN')}`, '']], `${res.meta.provider} / ${res.meta.model} · ${res.meta.latency_ms}ms · ${res.meta.total_tokens} tok`);
         return;
@@ -10474,15 +10792,14 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     ndPushMsg('desk', ans, [[`Today ${rs(acc.today_pnl_inr)}`, acc.today_pnl_inr >= 0 ? 'up' : 'dn']], 'deterministic / live-ledger · 0 tok');
   }
 
-  /* ----- 8. BACKEND WS + 0-TOKEN MARKET TRIGGER GATE LOOP ----- */
+  /* ----- 9. BACKEND WS + 0-TOKEN MARKET TRIGGER GATE LOOP ----- */
   function ndConnectBackendWS() {
     if (ND.ws) { try { ND.ws.close(); } catch (e) {} ND.ws = null; }
     ND.wsLive = false;
     const bUrl = (ND_CFG.backendUrl || '').trim().replace(/\/+$/, '');
     if (!bUrl) { ndSyncDriveBtn(); return; }
-    const wsUrl = bUrl.replace(/^http/i, 'ws') + '/ws/agents';
     try {
-      const ws = new WebSocket(wsUrl);
+      const ws = new WebSocket(bUrl.replace(/^http/i, 'ws') + '/ws/agents');
       ND.ws = ws;
       ws.onopen = () => { ND.wsLive = true; ndSyncDriveBtn(); };
       ws.onmessage = ev => {
@@ -10499,25 +10816,29 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     if (document.hidden || ND.busy || ND_CFG.killSwitch || !ND_CFG.autoGate) return;
     if ((ND_CFG.backendUrl || '').trim()) return;
     if (!ndActiveProviders().length) return;
+    const ae = document.activeElement;
+    if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)) return;
     for (const id of ['d:BTCUSD', 'd:ETHUSD', 'd:XAUTUSD']) {
       const snap = ndBuildMarketSnapshot(id);
       if (!snap || !snap.gate_fired) continue;
       if (snap.candle_ts <= (ND.lastGateCandle[id] || 0)) continue;
+      if (Date.now() - (ND.lastGateAt || 0) < 10 * 60 * 1000) continue; // 10-min auto cooldown protects free RPD!
       ND.lastGateCandle[id] = snap.candle_ts;
-      ndRunReal5AgentPipeline(id, 'auto_gate:' + (snap.triggers[0] || 'high_impact_news'));
+      ND.lastGateAt = Date.now();
+      ndRunReal5AgentPipeline(id, 'auto_gate:' + (snap.triggers[0] || 'high_impact_news'), S.view !== 'set');
       return;
     }
   }, 30000);
 
-  /* ----- 9. TOP BAR KILL-SWITCH BUTTON ----- */
+  /* ----- 10. TOP BAR STOP / KILL-SWITCH BUTTON ----- */
   function ndSyncDriveBtn() {
     const btn = document.getElementById('ndDriveTopBtn');
     if (btn) {
       const killed = !!ND_CFG.killSwitch;
-      btn.classList.toggle('driving', killed);
-      btn.classList.toggle('paused', !killed);
-      btn.innerHTML = killed ? `🛑<span>Kill ON</span>` : ND.busy ? `⏳<span>AI Live</span>` : `🛡️<span>Kill OFF</span>`;
-      btn.title = killed ? 'Kill Switch ACTIVE — Agent 5 blocks all trades. Tap to resume.' : 'Tap to activate Emergency Kill Switch (blocks all AI trades immediately)';
+      btn.classList.toggle('driving', killed || ND.busy);
+      btn.classList.toggle('paused', !killed && !ND.busy);
+      btn.innerHTML = ND.busy ? `✋<span>Stop AI</span>` : killed ? `🛑<span>Kill ON</span>` : `🛡️<span>Kill OFF</span>`;
+      btn.title = ND.busy ? 'Tap to stop live cursor tour & take control immediately' : killed ? 'Kill Switch ACTIVE — Agent 5 blocks all trades. Tap to resume.' : 'Tap to activate Emergency Kill Switch';
     }
     const feedsEl = document.getElementById('feeds');
     if (feedsEl) {
@@ -10539,6 +10860,14 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
   window.renderFeeds = renderFeeds = function() { ndSyncDriveBtn(); };
 
   window.ndToggleDrive = function() {
+    if (ND.busy) {
+      ND.abortVisual = true;
+      ndHideAllCursors();
+      ndSetHud(false);
+      toast('info', '✋ You Have Control', 'Stopped agent screen choreography — real API call finishes quietly in background.', '', null, 3500);
+      ndSyncDriveBtn();
+      return;
+    }
     ND_CFG.killSwitch = !ND_CFG.killSwitch;
     saveNdCfg();
     ndSyncDriveBtn();
@@ -10546,11 +10875,11 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     if (bUrl) {
       fetch(`${bUrl}/api/kill-switch`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ active: ND_CFG.killSwitch }) }).catch(() => {});
     }
-    toast(ND_CFG.killSwitch ? 'stop' : 'buy', ND_CFG.killSwitch ? '🛑 Kill Switch ACTIVATED' : '✅ Kill Switch Cleared', ND_CFG.killSwitch ? 'Agent 5 will deterministically reject ALL trade executions.' : '0-Token Market Trigger Gate & Paper Execution resumed.', '', null, 4000);
+    toast(ND_CFG.killSwitch ? 'stop' : 'buy', ND_CFG.killSwitch ? '🛑 Kill Switch ACTIVATED' : '✅ Kill Switch Cleared', ND_CFG.killSwitch ? 'Agent 5 will deterministically reject ALL trades.' : '0-Token Market Trigger Gate & Paper Execution resumed.', '', null, 4000);
     if (S.view === 'algo') ndPaintCouncilUI();
   };
 
-  /* ----- 10. COUNCIL TAB + VERIFICATION PANEL ("AGENT PROOF / TELEMETRY") ----- */
+  /* ----- 11. COUNCIL TAB + AGENT PROOF / TELEMETRY PANEL ----- */
   function ndPaintCouncilUI() {
     const strip = document.getElementById('ndSquadStrip');
     if (strip) {
@@ -10558,7 +10887,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         const a = ND_AGENTS[k], w = ND.ag[k];
         return `<div class="nd-ag ${w.cls || ''}" style="--ac:${a.color}">
           <div class="nd-ag-av">${a.icon}</div>
-          <b>${a.name.replace('AGENT ', 'A')}</b>
+          <b>${a.short}</b>
           <small>${esc(w.provider.split(' / ')[0])}</small>
           <span class="nd-ag-st">${esc(w.status)}</span>
         </div>`;
@@ -10604,7 +10933,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const box = document.getElementById('ndWarFeed');
     if (!box) return;
     if (!ND.feed.length) {
-      box.innerHTML = `<div class="nd-msg" style="--ac:#38e8ff"><div class="nd-mh"><b>⚡ TRADEBOT v21 · ZERO-MOCK REAL PIPELINE</b><span class="tm">${ndNowT()}</span></div><div class="nd-mb">• Ask direct questions below (e.g. <b>"Aaj ka pnl kya he"</b>, <b>"Balance kitna hai"</b>) and get instant exact answers from your live account.\n• Tap <b>⚡ Run Manual Analysis</b> to fire the real 5-Agent pipeline (Groq Tech + Gemini Macro → OpenRouter Bear Veto if conf ≥ 65 → Gemini CIO → 100% Deterministic Risk Gate) and inspect every agent's real <b>ms, tokens &amp; Raw JSON</b> above!</div></div>`;
+      box.innerHTML = `<div class="nd-msg" style="--ac:#38e8ff"><div class="nd-mh"><b>⚡ TRADEBOT v22 · REAL 5-AGENT VISUAL PIPELINE</b><span class="tm">${ndNowT()}</span></div><div class="nd-mb">• Ask direct questions below (e.g. <b>"Aaj ka pnl kya he"</b>) for exact live account answers.\n• Tap <b>⚡ Run Manual Analysis</b> to watch all 5 named agent cursors visibly draw real S/R levels, audit your Paper Risk Gate on Signals, and log real <b>ms, tokens &amp; Raw JSON</b> above (zero mocks)!</div></div>`;
       return;
     }
     box.innerHTML = ND.feed.map(m => {
@@ -10622,6 +10951,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     if (ND.testingAi) return;
     const provs = ndActiveProviders();
     if (!provs.length) { if (boxEl) boxEl.innerHTML = `<span class="nd-kt">Enter at least 1 API key (or FastAPI Backend URL).</span>`; return; }
+    ndLLMRouter.clearCooldowns();
     ND.testingAi = true;
     if (btnEl) { btnEl.disabled = true; btnEl.textContent = '⏳ Testing All Keys in Parallel…'; }
     const stMap = {};
@@ -10677,7 +11007,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       <div class="panel" style="padding:13px 14px;margin-bottom:10px">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
           <div>
-            <span class="label">5-Agent Real Analysis Pipeline (Zero Mocks)</span>
+            <span class="label">5-Agent Real Analysis Pipeline (Live Cursors · Zero Mocks)</span>
             <div class="seg" id="ndSymSeg" style="margin-top:4px">
               <button data-s="BTCUSD" class="${ND.sym === 'BTCUSD' ? 'on' : ''}">₿ BTC</button>
               <button data-s="ETHUSD" class="${ND.sym === 'ETHUSD' ? 'on' : ''}">Ξ ETH</button>
@@ -10686,7 +11016,8 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
           </div>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button type="button" class="btn pri" id="ndManualRun">⚡ Run Manual Analysis</button>
-            <button type="button" class="btn ${ND_CFG.killSwitch ? 'danger' : ''}" id="ndKillBtn">${ND_CFG.killSwitch ? '🛑 Kill Switch: ON' : '🛡️ Kill Switch: OFF'}</button>
+            <button type="button" class="btn" id="ndCurToggle">${ND_CFG.showCursors ? '🖱️ Cursors: ON' : '🖱️ Cursors: OFF'}</button>
+            <button type="button" class="btn ${ND_CFG.killSwitch ? 'danger' : ''}" id="ndKillBtn">${ND_CFG.killSwitch ? '🛑 Kill: ON' : '🛡️ Kill: OFF'}</button>
           </div>
         </div>
         <div class="nd-squad" id="ndSquadStrip"></div>
@@ -10706,15 +11037,15 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       </div>
 
       <div class="panel set" style="margin-bottom:10px">
-        <div class="api-hdr"><h3>🔌 Optional FastAPI Backend (Keys 100% Off Browser)</h3><span class="api-st ${ND.wsLive?'ok':'off'}">${ND.wsLive?'WS CONNECTED':'BROWSER MODE'}</span></div>
-        <label class="field"><span class="label">FastAPI Backend URL (leave empty to use local keys below)</span><input type="text" id="ndBackendInp" value="${esc(ND_CFG.backendUrl||'')}" placeholder="https://your-tradebot-api.onrender.com"></label>
+        <div class="api-hdr"><h3>🔌 Optional FastAPI Backend &amp; Trigger Gate</h3><span class="api-st ${ND.wsLive?'ok':'off'}">${ND.wsLive?'WS CONNECTED':'BROWSER MODE'}</span></div>
+        <label class="field"><span class="label">FastAPI Backend URL (optional — keeps keys 100% off browser)</span><input type="text" id="ndBackendInp" value="${esc(ND_CFG.backendUrl||'')}" placeholder="https://your-tradebot-api.onrender.com"></label>
         <div class="tg" style="margin-top:6px"><span>0-Token Auto Market Trigger Gate (EMA20/50 · RSI · MACD · Vol · Sweep)</span><label class="switch"><input type="checkbox" id="ndAutoGateSw" ${ND_CFG.autoGate!==false?'checked':''}><span></span></label></div>
+        <div class="tg"><span>Multi-Tab Visual Cursor Tour (agents jump Chart → Signals → Chart while working)</span><label class="switch"><input type="checkbox" id="ndMultiVisSw" ${ND_CFG.multiTabVisual!==false?'checked':''}><span></span></label></div>
         <div class="btns"><button type="button" class="btn pri" id="ndSaveBeBtn">Save Backend URL &amp; Connect WS</button></div>
-        <p class="note">Deploy the included <code>TradeBot-v21-FastAPI-Backend.zip</code> on Render/Railway/Termux to keep API keys strictly server-side and stream via WebSockets.</p>
       </div>
 
       <div class="panel set">
-        <div class="api-hdr"><h3>🧠 Free AI Keys (Direct Mobile Fallback)</h3><button type="button" class="btn ghost" id="ndOpenBrainsSet" style="padding:4px 10px;font-size:11px">Settings</button></div>
+        <div class="api-hdr"><h3>🧠 Free AI Keys (Direct Mobile Mode)</h3><button type="button" class="btn ghost" id="ndOpenBrainsSet" style="padding:4px 10px;font-size:11px">Settings</button></div>
         <div class="dapi-grid">
           <label class="field"><span class="label">Groq Key</span><input type="password" id="ndA_Q" value="${esc(ND_CFG.kGroq||'')}" placeholder="gsk_…"></label>
           <label class="field"><span class="label">Gemini Key</span><input type="password" id="ndA_G" value="${esc(ND_CFG.kGemini||'')}" placeholder="AIzaSy…"></label>
@@ -10733,15 +11064,20 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       ND.sym = b.dataset.s;
       renderAlgo();
     };
-    document.getElementById('ndManualRun').onclick = () => ndRunReal5AgentPipeline('d:' + ND.sym, 'manual');
+    document.getElementById('ndManualRun').onclick = () => ndRunReal5AgentPipeline('d:' + ND.sym, 'manual', true);
+    document.getElementById('ndCurToggle').onclick = () => {
+      ND_CFG.showCursors = !ND_CFG.showCursors; saveNdCfg();
+      if (!ND_CFG.showCursors) ndHideAllCursors();
+      renderAlgo();
+    };
     document.getElementById('ndKillBtn').onclick = () => { window.ndToggleDrive(); renderAlgo(); };
     document.getElementById('ndClrFeed').onclick = () => { ND.feed = []; saveNdFeed(); ndPaintWarFeed(); };
     document.getElementById('ndAutoGateSw').onchange = e => { ND_CFG.autoGate = e.target.checked; saveNdCfg(); };
+    document.getElementById('ndMultiVisSw').onchange = e => { ND_CFG.multiTabVisual = e.target.checked; saveNdCfg(); };
     document.getElementById('ndSaveBeBtn').onclick = () => {
       ND_CFG.backendUrl = (document.getElementById('ndBackendInp')?.value || '').trim();
-      saveNdCfg();
-      ndConnectBackendWS();
-      toast('info', ND_CFG.backendUrl ? 'Connecting FastAPI WS…' : 'Switched to Direct Browser Mode', ND_CFG.backendUrl || 'Using local API keys.', '', null, 3500);
+      saveNdCfg(); ndConnectBackendWS();
+      toast('info', ND_CFG.backendUrl ? 'Connecting FastAPI WS…' : 'Direct Browser Mode', ND_CFG.backendUrl || 'Using local API keys.', '', null, 3500);
       renderAlgo();
     };
     document.getElementById('ndOpenBrainsSet').onclick = () => { show('set'); setTimeout(() => { const c = document.getElementById('ndBrainsCard'); c && c.scrollIntoView({ behavior: 'smooth' }); }, 200); };
@@ -10766,14 +11102,19 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
     const topDrv = document.getElementById('ndDriveTopBtn');
     if (topDrv) topDrv.onclick = () => window.ndToggleDrive();
     const ba = document.getElementById('ndAnalyzeChart');
-    if (ba) ba.onclick = () => ndRunReal5AgentPipeline(S.chart.id, 'manual_chart');
+    if (ba) ba.onclick = () => ndRunReal5AgentPipeline(S.chart.id, 'manual_chart', true);
     const bc = document.getElementById('ndClearAi');
     if (bc) bc.onclick = () => {
       ND.drawings[ndDrawKey()] = [];
       ND.lastSvgSig = '';
       ndRenderAiDrawings(true);
+      ndRenderCornerDock(false);
+      ndHideAllCursors();
+      const l = document.getElementById('ndCwList'); if (l) l.innerHTML = '';
       const v = document.getElementById('ndCwVerdict'); if (v) v.hidden = true;
     };
+    const bs = document.getElementById('ndStopMission');
+    if (bs) bs.onclick = () => { ND.abortVisual = true; ndHideAllCursors(); ndSetHud(false); toast('info', '✋ You Have Control', 'Visual cursor tour stopped.', '', null, 2500); };
     window.ndSyncBrainInputs();
     ndSyncDriveBtn();
     ndConnectBackendWS();
@@ -11153,7 +11494,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
 })();
 
 </script>
-<script type="module" src="auth.js?v=jarvis-21"></script>
+<script type="module" src="auth.js?v=jarvis-23"></script>
 <div id="ndCursors"></div>
 <div id="lgBloomHost" aria-hidden="true"></div>
 </body>
