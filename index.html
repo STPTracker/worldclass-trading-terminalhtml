@@ -2769,7 +2769,7 @@ body{
 <header class="top">
   <div class="brand">
     <span class="coin" id="botLogo" aria-hidden="true"><img src="logo-head.webp" alt="" width="40" height="40"></span>
-    <div style="min-width:0;overflow:hidden"><div class="logo" style="display:flex;align-items:center;gap:5px">TradeBot <span class="ver">v23</span></div><div class="greet"><span id="greet">Hello</span></div></div>
+    <div style="min-width:0;overflow:hidden"><div class="logo" style="display:flex;align-items:center;gap:5px">TradeBot <span class="ver">v24</span></div><div class="greet"><span id="greet">Hello</span></div></div>
   </div>
   <div class="hbtns">
     <button class="iconbtn nd-drive-btn" id="ndDriveTopBtn" aria-label="Stop or start autonomous AI agents" title="Stop AI agents to take control of screen / Let AI drive">🤖<span>AI</span></button>
@@ -2944,7 +2944,7 @@ body{
     </section>
 
     <section class="view" id="v-set" hidden>
-      <div class="h2"><h2>Settings</h2><span class="sub">TradeBot v23 · Smart Quota Failover + Live Cursors · Pure Delta Edition (BTC · ETH · Gold)</span></div>
+      <div class="h2"><h2>Settings</h2><span class="sub">TradeBot v24 · OpenRouter Empty-Content Fix + Live Cursors · Pure Delta Edition (BTC · ETH · Gold)</span></div>
       <div class="sets">
         <div id="admBox"></div>
         <div id="memBox"></div>
@@ -9961,22 +9961,25 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
       }
 
       if (prov === 'openrouter') {
-        const sendOr = async (useJsonFmt) => {
+        const sendOr = async (useReasoningParam) => {
           const body = {
-            model, temperature: 0.2, max_tokens: 950, reasoning: { effort: 'low' },
+            model,
+            temperature: 0.2,
+            max_tokens: 1800,
             messages: [
-              { role: 'system', content: sysPrompt + (jsonMode ? ' Output ONLY a single raw JSON object with no markdown.' : '') },
+              { role: 'system', content: sysPrompt + (jsonMode ? ' Output ONLY a single raw valid JSON object with no markdown fences and no extra prose.' : '') },
               { role: 'user', content: uTxt }
             ]
           };
-          if (useJsonFmt && jsonMode) body.response_format = { type: 'json_object' };
+          // Never force response_format: json_object on openrouter/free (causes empty content on free reasoning/router models!)
+          if (useReasoningParam) body.reasoning = { effort: 'low' };
           const r = await ndFetchTimed('https://openrouter.ai/api/v1/chat/completions', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'Authorization': 'Bearer ' + ND_CFG.kOr.trim(),
               'HTTP-Referer': location.href,
-              'X-Title': 'TradeBot v22'
+              'X-Title': 'TradeBot v24'
             },
             body: JSON.stringify(body)
           });
@@ -9986,8 +9989,29 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
             err.status = r.status; throw err;
           }
           const msgObj = j?.choices?.[0]?.message || {};
-          const txt = (msgObj.content || '').trim();
-          if (!txt) throw new Error('OpenRouter returned empty content');
+          let txt = '';
+          if (typeof msgObj.content === 'string') {
+            txt = msgObj.content.trim();
+          } else if (Array.isArray(msgObj.content)) {
+            txt = msgObj.content.map(p => (typeof p === 'string' ? p : (p && p.text) || '')).join('').trim();
+          }
+          // If a routed reasoning model returned empty content, recover embedded JSON if present
+          if (!txt) {
+            const reas = String(msgObj.reasoning || msgObj.reasoning_content || '').trim();
+            if (jsonMode) {
+              const jm = reas.match(/\{[\s\S]*\}/);
+              if (jm) txt = jm[0];
+            } else if (reas) {
+              txt = reas;
+            }
+          }
+          if (!txt) {
+            const used = j.model || model;
+            const fr = j?.choices?.[0]?.finish_reason || 'unknown';
+            const err = new Error(`OpenRouter (${used}) returned empty content [finish=${fr}]`);
+            err.empty = true;
+            throw err;
+          }
           const u = j.usage || {};
           const pt = +(u.prompt_tokens || 0), ct = +(u.completion_tokens || 0), tt = +(u.total_tokens || (pt + ct));
           return { text: txt, model: j.model || model, pt, ct, tt };
@@ -9995,7 +10019,10 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
         try {
           return await sendOr(true);
         } catch (e) {
-          if (e.status === 400 && /response_format|json/i.test(e.message)) return await sendOr(false);
+          // Auto-retry once without reasoning param if upstream returned empty content or rejected reasoning field
+          if (e.empty || (e.status === 400 && /reasoning|param|unsupported/i.test(e.message))) {
+            return await sendOr(false);
+          }
           throw e;
         }
       }
@@ -11494,7 +11521,7 @@ window.appToast=(t,b,ms)=>{try{toast('info',t,b,'',null,ms||5000)}catch(e){}};
 })();
 
 </script>
-<script type="module" src="auth.js?v=jarvis-23"></script>
+<script type="module" src="auth.js?v=jarvis-24"></script>
 <div id="ndCursors"></div>
 <div id="lgBloomHost" aria-hidden="true"></div>
 </body>

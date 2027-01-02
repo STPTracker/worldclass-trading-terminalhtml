@@ -1,5 +1,5 @@
 // TradeBot service worker: installable PWA, fast open, auto-update prompt (Local Owner Edition v21.51 + Jarvis v5).
-const VERSION = 'tradebot-jarvis-v23';
+const VERSION = 'tradebot-jarvis-v24';
 const SHELL = [
   './', './index.html', './auth.js', './manifest.webmanifest',
   './logo-head.webp', './robot.webp', './jarvis.webp',
